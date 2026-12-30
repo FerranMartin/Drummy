@@ -2,11 +2,12 @@
 import { cleanProfileName, readBackup, toBackup } from '../core/profile.js';
 import { countPassed } from '../core/path.js';
 import { stopRun } from '../game.js';
-import { paths } from '../library.js';
+import { getPaths } from '../library.js';
 import {
   addProfile,
   allProfiles,
   deleteProfile,
+  displayName,
   importProfiles,
   isNameTaken,
   openProfile,
@@ -14,39 +15,40 @@ import {
   renameProfile,
   shouldAskWho,
 } from '../profiles.js';
+import { t } from '../i18n/index.js';
+import { on } from '../events.js';
 import { openLibrary } from '../router.js';
 import { parseObject } from '../storage.js';
 import { $, escapeHtml } from './dom.js';
 
-const NOT_SAVED = 'El navegador no ha dejado guardarlo.';
-const lessons = paths.flatMap((path) => path.lessons);
-
-const avatar = ({ name, color }) =>
-  `<span class="avatar" style="--color: ${color}" aria-hidden="true">${escapeHtml([...name][0].toUpperCase())}</span>`;
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+function avatar(item) {
+  const initial = [...displayName(item)][0].toUpperCase();
+  return `<span class="avatar" style="--color: ${item.color}" aria-hidden="true">${escapeHtml(initial)}</span>`;
+}
 
 function renderButton() {
-  $('who').innerHTML = `${avatar(profile)}<span>${escapeHtml(profile.name)}</span>`;
-  $('who').setAttribute('aria-label', `Perfil: ${profile.name}`);
+  $('who').innerHTML = `${avatar(profile)}<span>${escapeHtml(displayName(profile))}</span>`;
+  $('who').setAttribute('aria-label', t('header.profile', { name: displayName(profile) }));
 }
 
 function render(message = '') {
   const profiles = allProfiles();
+  const lessons = getPaths().flatMap((path) => path.lessons);
   $('p-list').innerHTML = profiles
     .map(
       (item) => `
         <button class="profile" data-id="${item.id}" aria-pressed="${item === profile}"${item === profile ? ' autofocus' : ''}>
           ${avatar(item)}
           <span>
-            <b>${escapeHtml(item.name)}</b>
-            <small>${plural(countPassed(lessons, item.passed), 'lección superada', 'lecciones superadas')},
-              ${plural(item.rhythms.length, 'ritmo propio', 'ritmos propios')}</small>
+            <b>${escapeHtml(displayName(item))}</b>
+            <small>${t('profiles.lessons', { n: countPassed(lessons, item.passed) })},
+              ${t('profiles.rhythms', { n: item.rhythms.length })}</small>
           </span>
         </button>`,
     )
     .join('');
-  $('p-current').textContent = `Perfil abierto: ${profile.name}`;
-  $('p-name').value = profile.name;
+  $('p-current').textContent = t('profiles.current', { name: displayName(profile) });
+  $('p-name').value = displayName(profile);
   $('p-export-all').hidden = profiles.length < 2;
   $('p-message').textContent = message;
   showQuestion(false);
@@ -60,7 +62,7 @@ function showQuestion(visible) {
 // Al abrir la app con varios perfiles solo se pregunta quién toca, sin nada más que tocar
 function open({ onlyChoose }) {
   stopRun();
-  $('p-title').textContent = onlyChoose ? '¿Quién toca?' : 'Perfiles';
+  $('p-title').textContent = t(onlyChoose ? 'profiles.who' : 'profiles.title');
   $('p-manage').hidden = onlyChoose;
   $('p-new').value = '';
   render();
@@ -96,7 +98,7 @@ $('p-list').onclick = (event) => {
 function readName(input, exceptId) {
   const name = cleanProfileName(input.value);
   if (name && !isNameTaken(name, exceptId)) return name;
-  $('p-message').textContent = name ? 'Ya hay un perfil con ese nombre.' : 'Escribe un nombre.';
+  $('p-message').textContent = t(name ? 'profiles.nameTaken' : 'profiles.nameEmpty');
   input.focus();
   return null;
 }
@@ -106,7 +108,7 @@ $('p-create').onsubmit = (event) => {
   const name = readName($('p-new'));
   if (!name) return;
   if (!addProfile(name)) {
-    $('p-message').textContent = NOT_SAVED;
+    $('p-message').textContent = t('notSaved');
     return;
   }
   $('profiles').close();
@@ -117,7 +119,7 @@ $('p-rename').onsubmit = (event) => {
   event.preventDefault();
   const name = readName($('p-name'), profile.id);
   if (!name) return;
-  render(renameProfile(name) ? 'Nombre cambiado.' : NOT_SAVED);
+  render(renameProfile(name) ? t('profiles.renamed') : t('notSaved'));
   renderButton();
 };
 
@@ -127,10 +129,10 @@ $('p-delete').onclick = () => {
 };
 $('p-delete-no').onclick = () => showQuestion(false);
 $('p-delete-yes').onclick = () => {
-  const { name } = profile;
+  const name = displayName(profile);
   deleteProfile();
   showProfile();
-  render(`Perfil borrado: ${name}.`);
+  render(t('profiles.deleted', { name }));
 };
 
 /* ---------- Copias ---------- */
@@ -147,7 +149,7 @@ function exportProfiles(profiles, label) {
   link.download = fileName;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  $('p-message').textContent = `Copia guardada en tus descargas: ${fileName}`;
+  $('p-message').textContent = t('profiles.exported', { file: fileName });
 }
 
 // Para el nombre del archivo: "Año Núñez" → "ano-nunez"
@@ -159,8 +161,8 @@ const toFileName = (name) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'perfil';
 
-$('p-export').onclick = () => exportProfiles([profile], toFileName(profile.name));
-$('p-export-all').onclick = () => exportProfiles(allProfiles(), 'todos');
+$('p-export').onclick = () => exportProfiles([profile], toFileName(displayName(profile)));
+$('p-export-all').onclick = () => exportProfiles(allProfiles(), t('profiles.fileAll'));
 
 $('p-import').onclick = () => $('p-file').click();
 $('p-file').onchange = async (event) => {
@@ -169,7 +171,7 @@ $('p-file').onchange = async (event) => {
   const { profiles, error } = readBackup(parseObject(await file.text()));
   event.target.value = ''; // para poder elegir otra vez el mismo archivo
   if (error) {
-    $('p-message').textContent = error;
+    $('p-message').textContent = t(`backup.${error}`);
     return;
   }
   const result = importProfiles(profiles);
@@ -179,10 +181,11 @@ $('p-file').onchange = async (event) => {
 
 function describeImport({ added, merged, failed }) {
   const parts = [];
-  if (added.length) parts.push(`Añadido: ${added.join(', ')}.`);
-  if (merged.length) parts.push(`Combinado con el que ya había: ${merged.join(', ')}.`);
-  if (failed) parts.push('El navegador no tiene sitio para el resto.');
+  if (added.length) parts.push(t('profiles.added', { names: added.join(', ') }));
+  if (merged.length) parts.push(t('profiles.merged', { names: merged.join(', ') }));
+  if (failed) parts.push(t('profiles.full'));
   return parts.join(' ');
 }
 
 renderButton();
+on('language', renderButton);

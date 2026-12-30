@@ -15,31 +15,35 @@
     <link rel="stylesheet" href="/src/styles/index.css" />
   </head>
   <body>
+    <!-- Los textos los pone src/ui/texts.js: data-i18n lleva la clave de src/i18n/ -->
     <div class="app">
       <header>
-        <a id="back" class="button" href="#/"><span aria-hidden="true">←</span> Biblioteca</a>
-        <h1>Escuela de batería</h1>
-        <span id="midi" class="soft" role="status">Tocando con el teclado</span>
-        <button id="create">Crear ritmo</button>
-        <button id="connect">Conectar batería USB</button>
-        <button id="setup">Ajustes</button>
+        <a id="back" class="button" href="#/"
+          ><span aria-hidden="true">←</span> <span data-i18n="header.back"></span
+        ></a>
+        <h1 data-i18n="app.name"></h1>
+        <span id="midi" class="soft" role="status"></span>
+        <button id="create" data-i18n="header.create"></button>
+        <button id="connect" data-i18n="header.connect"></button>
+        <select id="language" data-i18n-label="header.language"></select>
+        <button id="setup" data-i18n="header.settings"></button>
         <button id="who"></button>
       </header>
 
       <!-- Pantalla principal. La rellena src/ui/library.js -->
       <main id="library" hidden>
         <section>
-          <h2>Caminos</h2>
-          <p class="soft">Lecciones en orden, cada una un poco más difícil que la anterior.</p>
+          <h2 data-i18n="library.paths"></h2>
+          <p class="soft" data-i18n="library.pathsHelp"></p>
           <div id="l-paths"></div>
         </section>
         <section id="l-own">
-          <h2>Mis ritmos</h2>
+          <h2 data-i18n="library.own"></h2>
           <div id="l-own-list" class="cards"></div>
         </section>
         <section>
-          <h2>Lecciones sueltas</h2>
-          <p class="soft">Para practicar algo concreto, sin orden.</p>
+          <h2 data-i18n="library.singles"></h2>
+          <p class="soft" data-i18n="library.singlesHelp"></p>
           <div id="l-singles"></div>
         </section>
       </main>
@@ -47,11 +51,11 @@
       <!-- Pantalla para tocar una lección -->
       <div id="player" hidden>
         <!-- Las lecciones del camino. Lo rellena src/ui/pathList.js -->
-        <nav id="lessons" aria-label="Lecciones del camino"></nav>
+        <nav id="lessons" data-i18n-label="path.lessons"></nav>
 
         <main>
           <div id="stage">
-            <canvas id="cv" aria-label="Pista de notas"></canvas>
+            <canvas id="cv" data-i18n-label="stage.track"></canvas>
             <div id="hud">
               <div>
                 <div class="big" id="acc">–</div>
@@ -59,7 +63,7 @@
               </div>
               <div>
                 <div class="big" id="combo">0</div>
-                <p>golpes seguidos</p>
+                <p data-i18n="hud.streak"></p>
               </div>
             </div>
             <!-- Tarjeta de inicio y de resultados -->
@@ -67,25 +71,22 @@
           </div>
 
           <div id="bar" class="row">
-            <button id="play" class="go">Empezar</button>
-            <button id="demo">Escuchar</button>
+            <button id="play" class="go"></button>
+            <button id="demo" data-i18n="controls.listen"></button>
             <div class="tempo">
-              <button id="slower" aria-label="Más lento">−</button>
-              <input id="bpm" type="range" min="40" max="180" aria-label="Tempo" />
-              <button id="faster" aria-label="Más rápido">+</button>
+              <button id="slower" data-i18n-label="controls.slower">−</button>
+              <input id="bpm" type="range" min="40" max="180" data-i18n-label="controls.tempo" />
+              <button id="faster" data-i18n-label="controls.faster">+</button>
               <output id="bpmo"></output>
             </div>
-            <div class="seg" role="group" aria-label="Modo">
-              <button id="m-play">Con ritmo</button>
-              <button id="m-wait">Paso a paso</button>
+            <div class="seg" role="group" data-i18n-label="controls.mode">
+              <button id="m-play" data-i18n="controls.withBeat"></button>
+              <button id="m-wait" data-i18n="controls.stepwise"></button>
             </div>
-            <select id="bars" aria-label="Duración">
-              <option value="4">4 compases</option>
-              <option value="8">8 compases</option>
-              <option value="16">16 compases</option>
-              <option value="32">32 compases</option>
-            </select>
-            <label class="ck"><input type="checkbox" id="click" />Metrónomo</label>
+            <select id="bars" data-i18n-label="controls.length"></select>
+            <label class="ck"
+              ><input type="checkbox" id="click" /><span data-i18n="controls.metronome"></span
+            ></label>
           </div>
         </main>
 
@@ -94,51 +95,44 @@
             <h2 id="lname"></h2>
             <p id="ltip"></p>
             <p id="lcount" class="soft"></p>
-            <button id="skip" class="spaced">Ya me la sé</button>
-            <button id="edit" class="spaced">Crear mi versión</button>
+            <button id="skip" class="spaced" data-i18n="lesson.skip"></button>
+            <button id="edit" class="spaced"></button>
           </div>
           <div>
-            <svg
-              id="kit"
-              viewBox="0 0 260 215"
-              role="img"
-              aria-label="La batería vista desde tu asiento"
-            ></svg>
-            <p class="soft">La batería vista desde tu asiento. Se iluminan las piezas de esta lección.</p>
+            <svg id="kit" viewBox="0 0 260 215" role="img" data-i18n-label="lesson.kit"></svg>
+            <p class="soft" data-i18n="lesson.kitHelp"></p>
           </div>
         </aside>
       </div>
     </div>
 
     <dialog id="dlg" aria-labelledby="dt">
-      <h2 id="dt">Ajustes</h2>
-      <p class="soft">Pulsa una casilla y después la tecla, o golpea el pad, que quieras asignar.</p>
+      <h2 id="dt" data-i18n="settings.title"></h2>
+      <p class="soft" data-i18n="settings.mapHelp"></p>
       <div class="map" id="map"></div>
-      <div class="row spaced"><button id="reset">Restaurar asignación</button></div>
+      <div class="row spaced"><button id="reset" data-i18n="settings.reset"></button></div>
 
-      <h3>Retardo</h3>
-      <p class="soft">
-        Si te marca siempre tarde aunque vayas bien, calíbralo: escucha cuatro clics y toca cualquier pieza
-        con los doce siguientes. Con auriculares Bluetooth es imprescindible.
-      </p>
+      <h3 data-i18n="settings.delay"></h3>
+      <p class="soft" data-i18n="settings.delayHelp"></p>
       <div class="row">
-        <button id="cal">Calibrar</button>
-        <input id="lag" type="range" min="-100" max="300" aria-label="Retardo en milisegundos" />
+        <button id="cal" data-i18n="settings.calibrate"></button>
+        <input id="lag" type="range" min="-100" max="300" data-i18n-label="settings.delayMs" />
         <output id="lago"></output>
       </div>
 
-      <h3>Sonido</h3>
-      <label class="ck"><input type="checkbox" id="sndk" />Sonar al tocar con el teclado</label>
+      <h3 data-i18n="settings.sound"></h3>
       <label class="ck"
-        ><input type="checkbox" id="sndm" />Sonar al tocar con la batería USB (déjalo apagado si ya suena
-        sola)</label
-      >
-      <div class="row spaced"><button id="close" class="go">Listo</button></div>
+        ><input type="checkbox" id="sndk" /><span data-i18n="settings.soundKeys"></span
+      ></label>
+      <label class="ck"
+        ><input type="checkbox" id="sndm" /><span data-i18n="settings.soundMidi"></span
+      ></label>
+      <div class="row spaced"><button id="close" class="go" data-i18n="dialog.done"></button></div>
     </dialog>
 
     <!-- Lo rellena src/ui/profiles.js -->
     <dialog id="profiles" aria-labelledby="p-title">
-      <h2 id="p-title">Perfiles</h2>
+      <h2 id="p-title"></h2>
       <div id="p-list"></div>
       <div id="p-manage">
         <form id="p-create" class="row">
@@ -146,91 +140,88 @@
             id="p-new"
             type="text"
             maxlength="24"
-            placeholder="Nombre del nuevo perfil"
-            aria-label="Nombre del nuevo perfil"
+            data-i18n-placeholder="profiles.newName"
             autocomplete="off"
           />
-          <button>Crear perfil</button>
+          <button data-i18n="profiles.create"></button>
         </form>
         <h3 id="p-current"></h3>
         <form id="p-rename" class="row">
-          <input id="p-name" type="text" maxlength="24" aria-label="Nombre del perfil" autocomplete="off" />
-          <button>Cambiar nombre</button>
-          <button type="button" id="p-delete">Borrar perfil</button>
+          <input id="p-name" type="text" maxlength="24" data-i18n-label="profiles.name" autocomplete="off" />
+          <button data-i18n="profiles.rename"></button>
+          <button type="button" id="p-delete" data-i18n="profiles.delete"></button>
         </form>
         <div id="p-sure" class="row spaced foot" hidden>
-          <p>¿Borrar este perfil, con su progreso y sus ritmos? No se puede deshacer.</p>
-          <button id="p-delete-no" class="go">Conservar</button>
-          <button id="p-delete-yes">Borrar</button>
+          <p data-i18n="profiles.deleteSure"></p>
+          <button id="p-delete-no" class="go" data-i18n="question.keep"></button>
+          <button id="p-delete-yes" data-i18n="question.delete"></button>
         </div>
-        <h3>Llevarlo a otro ordenador</h3>
-        <p class="soft">
-          Exportar guarda un archivo con el progreso y los ritmos. Ábrelo con Importar en el otro ordenador:
-          si el perfil ya está allí, se combinan.
-        </p>
+        <h3 data-i18n="profiles.move"></h3>
+        <p class="soft" data-i18n="profiles.moveHelp"></p>
         <div class="row spaced">
-          <button id="p-export">Exportar este perfil</button>
-          <button id="p-export-all">Exportar todos</button>
-          <button id="p-import">Importar</button>
+          <button id="p-export" data-i18n="profiles.export"></button>
+          <button id="p-export-all" data-i18n="profiles.exportAll"></button>
+          <button id="p-import" data-i18n="profiles.import"></button>
           <input id="p-file" type="file" accept=".json,application/json" hidden />
         </div>
         <p id="p-message" role="status"></p>
-        <div class="row spaced"><button id="p-close" class="go">Listo</button></div>
+        <div class="row spaced"><button id="p-close" class="go" data-i18n="dialog.done"></button></div>
       </div>
     </dialog>
 
     <dialog id="editor" aria-labelledby="e-title">
-      <h2 id="e-title">Crear ritmo</h2>
+      <h2 id="e-title"></h2>
       <div class="row">
         <input
           id="e-name"
           type="text"
           maxlength="40"
-          placeholder="Nombre del ritmo"
-          aria-label="Nombre del ritmo"
+          data-i18n-placeholder="editor.name"
           autocomplete="off"
         />
         <div class="tempo">
-          <button id="e-slower" aria-label="Más lento">−</button>
-          <input id="e-bpm" type="range" min="40" max="180" aria-label="Tempo" />
-          <button id="e-faster" aria-label="Más rápido">+</button>
+          <button id="e-slower" data-i18n-label="controls.slower">−</button>
+          <input id="e-bpm" type="range" min="40" max="180" data-i18n-label="controls.tempo" />
+          <button id="e-faster" data-i18n-label="controls.faster">+</button>
           <output id="e-bpmo"></output>
         </div>
       </div>
       <div class="row spaced">
-        <button id="e-play" class="go">Escuchar</button>
-        <button id="e-record">Grabar</button>
-        <label class="ck"><input type="checkbox" id="e-click" />Metrónomo</label>
-        <div class="seg" role="group" aria-label="División del tiempo">
-          <button id="e-16">Semicorcheas</button>
-          <button id="e-12">Tresillos</button>
+        <button id="e-play" class="go"></button>
+        <button id="e-record"></button>
+        <label class="ck"
+          ><input type="checkbox" id="e-click" /><span data-i18n="controls.metronome"></span
+        ></label>
+        <div class="seg" role="group" data-i18n-label="editor.division">
+          <button id="e-16" data-i18n="editor.sixteenths"></button>
+          <button id="e-12" data-i18n="editor.triplets"></button>
         </div>
-        <button id="e-undo">Deshacer</button>
-        <button id="e-redo">Rehacer</button>
+        <button id="e-undo" data-i18n="editor.undo"></button>
+        <button id="e-redo" data-i18n="editor.redo"></button>
       </div>
-      <div class="scroll spaced"><div id="e-grid" role="group" aria-label="Rejilla del compás"></div></div>
+      <div class="scroll spaced"><div id="e-grid" role="group" data-i18n-label="editor.grid"></div></div>
       <div class="row spaced">
-        <div id="e-bars" class="row" role="group" aria-label="Compases"></div>
-        <button id="e-add">Añadir vacío</button>
-        <button id="e-copy">Duplicar</button>
-        <button id="e-clear">Vaciar</button>
-        <button id="e-remove">Quitar</button>
+        <div id="e-bars" class="row" role="group" data-i18n-label="editor.bars"></div>
+        <button id="e-add" data-i18n="editor.addBar"></button>
+        <button id="e-copy" data-i18n="editor.copyBar"></button>
+        <button id="e-clear" data-i18n="editor.clearBar"></button>
+        <button id="e-remove" data-i18n="editor.removeBar"></button>
       </div>
       <p id="e-message" class="soft" role="status"></p>
       <div id="e-foot-main" class="row spaced foot">
-        <button id="e-save" class="go">Guardar</button>
-        <button id="e-cancel">Cancelar</button>
-        <button id="e-delete">Borrar ritmo</button>
+        <button id="e-save" class="go" data-i18n="editor.save"></button>
+        <button id="e-cancel" data-i18n="editor.cancel"></button>
+        <button id="e-delete" data-i18n="editor.delete"></button>
       </div>
       <div id="e-foot-discard" class="row spaced foot" hidden>
-        <p>Tienes cambios sin guardar.</p>
-        <button id="e-discard-no" class="go">Seguir editando</button>
-        <button id="e-discard-yes">Descartar cambios</button>
+        <p data-i18n="editor.unsaved"></p>
+        <button id="e-discard-no" class="go" data-i18n="editor.keepEditing"></button>
+        <button id="e-discard-yes" data-i18n="editor.discard"></button>
       </div>
       <div id="e-foot-delete" class="row spaced foot" hidden>
-        <p>¿Borrar este ritmo y su récord? No se puede deshacer.</p>
-        <button id="e-delete-no" class="go">Conservar</button>
-        <button id="e-delete-yes">Borrar</button>
+        <p data-i18n="editor.deleteSure"></p>
+        <button id="e-delete-no" class="go" data-i18n="question.keep"></button>
+        <button id="e-delete-yes" data-i18n="question.delete"></button>
       </div>
     </dialog>
 

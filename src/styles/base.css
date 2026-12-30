@@ -188,7 +188,8 @@ header h1 {
   margin-right: auto;
 }
 body[data-screen='library'] #back,
-body[data-screen='lesson'] #create {
+body[data-screen='lesson'] #create,
+body[data-screen='lesson'] #language {
   display: none;
 }
 @media (max-width: 1060px) {

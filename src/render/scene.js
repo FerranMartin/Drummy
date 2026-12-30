@@ -4,6 +4,7 @@ import { BEATS_PER_BAR } from '../core/notes.js';
 import { COUNT_IN_BEATS } from '../core/run.js';
 import { MAX_WINDOW, PERFECT_WINDOW } from '../core/scoring.js';
 import { effects, handleHit, idleView, run } from '../game.js';
+import { keyName, pieceName, t } from '../i18n/index.js';
 import { settings } from '../settings.js';
 import { $ } from '../ui/dom.js';
 import { createBackdrop } from './backdrop.js';
@@ -123,12 +124,15 @@ function drawKeyLabels(ctx) {
   for (let lane = 0; lane < LANE_COUNT; lane++) {
     const x = laneX(lane);
     fillPill(ctx, x - keyWidth / 2, y - 13, keyWidth, 28, COLORS.cream);
-    drawText(ctx, settings.keys[lane][1].slice(0, 3), x, y + 2, { size: 16, color: '#3b0d18' });
-    drawText(ctx, PIECES[lane].name, x, y + 28, { size: 13, weight: 600, color: COLORS.pink });
+    drawText(ctx, keyName(settings.keys[lane]).slice(0, 3), x, y + 2, { size: 16, color: '#3b0d18' });
+    drawText(ctx, pieceName(PIECES[lane].id), x, y + 28, { size: 13, weight: 600, color: COLORS.pink });
   }
   const kickY = Math.min(height - 44, y + 58);
   fillPill(ctx, centerX - 90, kickY - 13, 180, 26, COLORS.orange);
-  drawText(ctx, 'Bombo: ' + settings.keys[KICK][1], centerX, kickY + 1, { size: 14, color: COLORS.dark });
+  drawText(ctx, `${pieceName('bombo')}: ${keyName(settings.keys[KICK])}`, centerX, kickY + 1, {
+    size: 14,
+    color: COLORS.dark,
+  });
 }
 
 // Barra inferior: dónde cayeron los últimos golpes, de pronto a tarde
@@ -150,13 +154,18 @@ function drawTimingMeter(ctx, now) {
     ctx.fillRect(centerX + (mark.error / MAX_WINDOW) * half - 2, y - 7, 4, 14);
   }
   ctx.globalAlpha = 1;
-  drawText(ctx, 'Pronto', centerX - half - 8, y, {
+  drawText(ctx, t('stage.early'), centerX - half - 8, y, {
     size: 13,
     weight: 600,
     color: COLORS.pink,
     align: 'right',
   });
-  drawText(ctx, 'Tarde', centerX + half + 8, y, { size: 13, weight: 600, color: COLORS.pink, align: 'left' });
+  drawText(ctx, t('stage.late'), centerX + half + 8, y, {
+    size: 13,
+    weight: 600,
+    color: COLORS.pink,
+    align: 'left',
+  });
 }
 
 function drawFloatingTexts(ctx, now) {

@@ -4,6 +4,7 @@ import { lessonAfter } from '../library.js';
 import { currentLesson } from '../currentLesson.js';
 import { profile } from '../profiles.js';
 import { openLesson } from '../router.js';
+import { t } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 
@@ -12,7 +13,7 @@ function render() {
   $('lname').textContent = lesson.name;
   $('ltip').textContent = lesson.tip;
   $('lcount').textContent = lesson.count;
-  $('edit').textContent = lesson.kind === 'own' ? 'Editar ritmo' : 'Crear mi versión';
+  $('edit').textContent = t(lesson.kind === 'own' ? 'lesson.edit' : 'lesson.copy');
   $('skip').hidden = lesson.kind !== 'path' || Boolean(profile.passed[lesson.id]);
 }
 

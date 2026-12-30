@@ -14,7 +14,7 @@ import {
   removeBar,
   setHit,
 } from '../src/core/rhythm.js';
-import { singles } from '../src/library.js';
+import { getSingles } from '../src/library.js';
 
 const withBar = (bar, steps = 16) => ({ steps, bars: [bar] });
 
@@ -89,7 +89,7 @@ describe('guardar', () => {
   const good = { id: 'mio-1', name: 'Uno', bpm: 80, bars: [{}, { caja: 'x...........' }] };
 
   test('las lecciones de la app se pueden copiar', () => {
-    for (const lesson of singles) expect(isValidRhythm({ ...lesson, id: 'mio-1' })).toBe(true);
+    for (const lesson of getSingles()) expect(isValidRhythm({ ...lesson, id: 'mio-1' })).toBe(true);
     expect(patternOf(good).steps).toBe(12);
   });
 
@@ -111,7 +111,7 @@ describe('guardar', () => {
 
   test('limpia filas vacías y nombres', () => {
     expect(compactBars([{ caja: '....', bombo: 'x...' }])).toEqual([{ bombo: 'x...' }]);
-    expect(cleanName('   ')).toBe('Mi ritmo');
+    expect(cleanName('   ')).toBe('');
     expect(cleanName(' a ')).toBe('a');
   });
 });

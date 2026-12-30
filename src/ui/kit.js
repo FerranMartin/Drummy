@@ -2,6 +2,7 @@
 import { KICK, PIECES, pieceIndex } from '../core/pieces.js';
 import { handleHit } from '../game.js';
 import { currentLesson } from '../currentLesson.js';
+import { pieceName } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 
@@ -17,7 +18,7 @@ function renderKit() {
     return `
       <g data-piece="${i}" class="${used.has(piece.id) ? '' : 'off'}">
         ${isKick ? kickShape(piece) : piece.cymbal ? cymbalShape(piece) : drumShape(piece)}
-        <text x="${x}" y="${y + (isKick ? 9 : 5)}"${isKick ? ' class="light"' : ''}>${piece.name}</text>
+        <text x="${x}" y="${y + (isKick ? 9 : 5)}"${isKick ? ' class="light"' : ''}>${pieceName(piece.id)}</text>
       </g>`;
   }).join('');
 }

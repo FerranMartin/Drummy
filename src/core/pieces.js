@@ -1,6 +1,8 @@
 // Las piezas de la batería, en el orden de los carriles de la pista (de izquierda a derecha).
 // El bombo va el último porque no tiene carril: es la barra que cruza toda la pista.
 //
+// Sus nombres están en i18n/, con la clave piece.<id>.
+//
 //   cymbal  true si es un plato (cambia el dibujo)
 //   key     tecla por defecto: [código físico, texto que se muestra]
 //   midi    notas MIDI por defecto (estándar General MIDI más las habituales de Roland)
@@ -8,7 +10,6 @@
 export const PIECES = [
   {
     id: 'crash',
-    name: 'Crash',
     color: '#f2a81d',
     cymbal: true,
     key: ['KeyA', 'A'],
@@ -17,7 +18,6 @@ export const PIECES = [
   },
   {
     id: 'charles',
-    name: 'Charles',
     color: '#ffe07a',
     cymbal: true,
     key: ['KeyS', 'S'],
@@ -26,7 +26,6 @@ export const PIECES = [
   },
   {
     id: 'caja',
-    name: 'Caja',
     color: '#fbf1df',
     cymbal: false,
     key: ['KeyD', 'D'],
@@ -35,7 +34,6 @@ export const PIECES = [
   },
   {
     id: 'tom1',
-    name: 'Tom 1',
     color: '#5fd0e6',
     cymbal: false,
     key: ['KeyF', 'F'],
@@ -44,7 +42,6 @@ export const PIECES = [
   },
   {
     id: 'tom2',
-    name: 'Tom 2',
     color: '#5a9cf5',
     cymbal: false,
     key: ['KeyJ', 'J'],
@@ -53,7 +50,6 @@ export const PIECES = [
   },
   {
     id: 'base',
-    name: 'Base',
     color: '#a18bff',
     cymbal: false,
     key: ['KeyK', 'K'],
@@ -62,7 +58,6 @@ export const PIECES = [
   },
   {
     id: 'ride',
-    name: 'Ride',
     color: '#e08a4a',
     cymbal: true,
     key: ['KeyL', 'L'],
@@ -71,7 +66,6 @@ export const PIECES = [
   },
   {
     id: 'bombo',
-    name: 'Bombo',
     color: '#ff6b3d',
     cymbal: false,
     key: ['Space', 'Espacio'],

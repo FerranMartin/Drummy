@@ -127,3 +127,48 @@ test('lo guardado por versiones anteriores pasa al primer perfil', async () => {
   useBrowser({ 'drummy.v2': JSON.stringify({ lesson: 'funk', best: { funk: [70, 75] } }) });
   expect((await open()).profile).toMatchObject({ lesson: 'funk', best: { funk: [70, 75] } });
 });
+
+test('cada perfil tiene su idioma, y uno nuevo empieza con el que hay puesto', async () => {
+  let app = await open();
+  let i18n = await import('../src/i18n/index.js');
+  expect(i18n.language()).toBe('es');
+  const first = app.profile.id;
+  app.changeLanguage('ca');
+  expect(app.displayName(app.profile)).toBe('El meu perfil');
+  expect(app.isNameTaken('el meu perfil')).toBe(true);
+  app.addProfile('Leo');
+  expect(i18n.language()).toBe('ca');
+  app.changeLanguage('es');
+  app.openProfile(first);
+  expect(i18n.language()).toBe('ca');
+
+  app = await open();
+  i18n = await import('../src/i18n/index.js');
+  expect(i18n.language()).toBe('ca'); // sigue ahí al volver
+  app.deleteProfile();
+  expect(app.profile.name).toBe('Leo');
+  expect(i18n.language()).toBe('es');
+});
+
+test('sin idioma elegido, el del navegador', async () => {
+  const languageFor = async (...languages) => {
+    vi.stubGlobal('navigator', { languages });
+    useBrowser();
+    await open();
+    return (await import('../src/i18n/index.js')).language();
+  };
+  expect(await languageFor('ca-ES', 'es')).toBe('ca');
+  expect(await languageFor('en-US', 'ca')).toBe('ca');
+  expect(await languageFor('en-US')).toBe('es');
+  vi.stubGlobal('navigator', { languages: ['es-ES'] });
+});
+
+test('al importar, el aviso sale en el idioma del perfil que se abre', async () => {
+  let app = await open();
+  app.changeLanguage('ca');
+  app.profile.passed['desde-cero/pulso'] = true;
+  const copies = structuredClone(app.allProfiles());
+  useBrowser();
+  app = await open();
+  expect(app.importProfiles(copies).added).toEqual(['El meu perfil']);
+});

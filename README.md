@@ -1,6 +1,6 @@
 # Drummy
 
-App web para aprender a tocar la batería, al estilo Guitar Hero. Se toca con el teclado del ordenador o con una batería electrónica por USB (MIDI) desde Chrome.
+App web para aprender a tocar la batería, al estilo Guitar Hero. Se toca con el teclado del ordenador o con una batería electrónica por USB (MIDI) desde Chrome. Está en castellano y en catalán.
 
 ## Empezar
 
@@ -33,6 +33,8 @@ src/
     paths/       Un archivo por camino
     singles.js   Las lecciones sueltas
     patterns.js  Patrones que se repiten, con nombre
+    ca/          Las lecciones y los caminos en catalán
+  i18n/        Los textos de la app, un archivo por idioma
   core/        Reglas: patrones, puntuación, caminos, teclas y edición de ritmos. Sin pantalla ni sonido
   audio/       Reloj de audio, sonidos, bucle y calibración
   input/       Teclado y batería USB
@@ -55,7 +57,7 @@ Todos los golpes, vengan de donde vengan, pasan por `handleHit` en `src/game.js`
 
 ## Crear lecciones y caminos
 
-Una lección es un objeto. No hay que tocar nada más: la biblioteca, los tests y el progreso la recogen solos.
+Una lección es un objeto. Solo hay que traducirla después (ver [Idiomas](#idiomas)): la biblioteca, los tests y el progreso la recogen solos.
 
 ```js
 {
@@ -107,13 +109,29 @@ Para superarla hay que tocarla, como mínimo, al `bpm` de la lección.
 
 **No cambies un `id` ya publicado:** con él se guarda el progreso de quien la ha tocado. El nombre sí se puede cambiar.
 
+## Idiomas
+
+El idioma se elige en la biblioteca y se guarda en el perfil. Mientras no se elige, se usa el del navegador, o castellano si no lo tenemos.
+
+**Textos de la app.** Están en `src/i18n/es.js` y `src/i18n/ca.js`, con las mismas claves. En el código se usan con `t('hud.bar', { n: 1, total: 4 })`, y en `index.html` con `data-i18n="clave"`.
+
+**Lecciones y caminos.** Se escriben en castellano, y su traducción va en `src/content/ca/` con el mismo `id`:
+
+```js
+'mi-ritmo': { name: 'El meu ritme', tip: 'Com tocar-lo.', count: 'Com comptar-lo.' },
+```
+
+Si falta una traducción, la app enseña el texto en castellano, y `npm test` dice cuál es: `[ca] mi-ritmo: falta traducir "tip"`. Como la web solo se publica si pasan los tests, no se publica nada a medio traducir.
+
+**Otro idioma.** Copia `src/i18n/ca.js` y `src/content/ca/`, tradúcelos y añádelos en `src/i18n/index.js` y en `TRANSLATIONS` de `src/library.js`.
+
 ## Crear ritmos desde la app
 
 El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por golpe. «Crear mi versión», dentro de una lección, abre una copia para cambiarla. «Grabar» funciona como un pedal de loop: da cuatro clics de entrada y escribe en la casilla más cercana cada golpe que toques, vuelta tras vuelta.
 
 ## Perfiles y copias
 
-Cada perfil guarda su progreso, sus récords, su tempo por lección y sus ritmos. Las teclas, los pads y el retardo son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
+Cada perfil guarda su idioma, su progreso, sus récords, su tempo por lección y sus ritmos. Las teclas, los pads y el retardo son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
 
 Todo se guarda en el navegador (`localStorage`), así que se pierde si se borran los datos del sitio. Desde la ventana de perfiles se exporta a un archivo y se importa en otro ordenador. Al importar un perfil que ya existe se combinan los dos: queda lo superado en cualquiera, el mejor récord y todos los ritmos.
 

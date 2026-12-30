@@ -1,11 +1,11 @@
 // Arranque de la app.
 import { updateRun } from './game.js';
-import { contentProblems } from './core/lesson.js';
-import { paths, singles } from './library.js';
+import { libraryProblems } from './library.js';
 import { screen, startRouter } from './router.js';
 import { drawScene } from './render/scene.js';
 
 // Estos módulos se conectan solos a los eventos y a la página
+import './ui/texts.js';
 import './ui/hud.js';
 import './ui/cards.js';
 import './ui/library.js';
@@ -32,4 +32,4 @@ askWhoPlays();
 frame();
 
 // Mientras desarrollas, las erratas de content/ salen en la consola al guardar
-if (import.meta.env.DEV) for (const problem of contentProblems(paths, singles)) console.error(problem);
+if (import.meta.env.DEV) for (const problem of libraryProblems()) console.error(problem);

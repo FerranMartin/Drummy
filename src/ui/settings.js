@@ -4,6 +4,7 @@ import { assignKey, assignNote, defaultKeys, defaultMidi } from '../core/mapping
 import { cancelCalibration, isCalibrating, startCalibration } from '../audio/calibration.js';
 import { stopRun } from '../game.js';
 import { saveSettings, settings } from '../settings.js';
+import { keyName, pieceName, t } from '../i18n/index.js';
 import { $ } from './dom.js';
 
 /* ---------- Asignar teclas y pads ---------- */
@@ -32,17 +33,27 @@ function finishLearning() {
   render();
 }
 
+// En la pista no cabe, pero aquí «Base» a secas no se entiende
+const longName = ({ id }) => (id === 'base' ? t('piece.baseLong') : pieceName(id));
+
 function render() {
   const rows = PIECES.map(
     (piece, i) => `
-      <span>${piece.id === 'base' ? 'Tom base' : piece.name}</span>
+      <span>${longName(piece)}</span>
       <button id="mk-${i}"></button>
       <button id="mm-${i}"></button>`,
   );
-  $('map').innerHTML = '<b>Pieza</b><b>Tecla</b><b>Notas MIDI</b>' + rows.join('');
+  $('map').innerHTML = `
+    <b>${t('settings.piece')}</b><b>${t('settings.key')}</b><b>${t('settings.midi')}</b>${rows.join('')}`;
   PIECES.forEach((_, i) => {
-    setupButton('mk-' + i, i, 'key', settings.keys[i][1], 'Pulsa…');
-    setupButton('mm-' + i, i, 'midi', settings.midi[i].join(', ') || 'Ninguna', 'Golpea…');
+    setupButton('mk-' + i, i, 'key', keyName(settings.keys[i]), t('settings.pressKey'));
+    setupButton(
+      'mm-' + i,
+      i,
+      'midi',
+      settings.midi[i].join(', ') || t('settings.none'),
+      t('settings.hitPad'),
+    );
   });
   $('lag').value = settings.delayMs;
   $('lago').textContent = settings.delayMs + ' ms';
@@ -55,7 +66,7 @@ function setupButton(id, piece, kind, value, prompt) {
   const active = learning?.piece === piece && learning.kind === kind;
   button.textContent = active ? prompt : value;
   button.classList.toggle('wait', active);
-  button.setAttribute('aria-label', `${PIECES[piece].name}: ${button.textContent}`);
+  button.setAttribute('aria-label', `${longName(PIECES[piece])}: ${button.textContent}`);
   button.onclick = () => {
     learning = active ? null : { piece, kind };
     render();
@@ -73,10 +84,10 @@ function setDelay(ms) {
 
 $('cal').onclick = () => {
   if (isCalibrating()) return;
-  $('cal').textContent = 'Escucha y toca…';
+  $('cal').textContent = t('settings.calibrating');
   $('cal').blur();
   startCalibration((delayMs) => {
-    $('cal').textContent = delayMs === null ? 'Pocos golpes: repetir' : 'Calibrar';
+    $('cal').textContent = t(delayMs === null ? 'settings.calibrateAgain' : 'settings.calibrate');
     if (delayMs !== null) setDelay(delayMs);
   });
 };
@@ -93,7 +104,7 @@ $('close').onclick = () => $('dlg').close();
 $('dlg').onclose = () => {
   learning = null;
   cancelCalibration();
-  $('cal').textContent = 'Calibrar';
+  $('cal').textContent = t('settings.calibrate');
 };
 $('reset').onclick = () => {
   settings.keys = defaultKeys();

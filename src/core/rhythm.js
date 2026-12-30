@@ -72,7 +72,7 @@ export const clearBar = (pattern, index) => replaceBar(pattern, index, {});
 export const compactBars = (bars) =>
   bars.map((bar) => Object.fromEntries(Object.entries(bar).filter(([, row]) => sounds(row))));
 
-export const cleanName = (name) => name.trim().slice(0, MAX_NAME) || 'Mi ritmo';
+export const cleanName = (name) => name.trim().slice(0, MAX_NAME);
 
 // ¿Se puede tocar? Protege la app de datos guardados rotos y de copias manipuladas.
 export function isValidRhythm(rhythm) {

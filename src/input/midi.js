@@ -2,6 +2,8 @@
 import { isCalibrating } from '../audio/calibration.js';
 import { parseHit } from '../core/mapping.js';
 import { handleHit } from '../game.js';
+import { on } from '../events.js';
+import { t } from '../i18n/index.js';
 import { settings } from '../settings.js';
 import { $, isDialogOpen } from '../ui/dom.js';
 import { isEditorOpen } from '../ui/editor.js';
@@ -9,7 +11,13 @@ import { isLearning, learnNote } from '../ui/settings.js';
 
 let access = null;
 
-const showStatus = (text) => ($('midi').textContent = text);
+// Se recuerda la clave, no el texto, para poder cambiar de idioma
+let status = ['midi.keyboard'];
+function showStatus(...message) {
+  status = message;
+  $('midi').textContent = t(...status);
+}
+on('language', () => showStatus(...status));
 
 function handleMessage(event) {
   const hit = parseHit(event.data);
@@ -29,27 +37,20 @@ function refreshInputs() {
   const inputs = [...access.inputs.values()].filter((input) => input.state === 'connected');
   for (const input of inputs) input.onmidimessage = handleMessage;
   $('connect').hidden = inputs.length > 0;
-  showStatus(
-    inputs.length
-      ? 'Conectada: ' + inputs.map((input) => input.name).join(', ')
-      : 'No veo ninguna batería. Enchúfala y enciéndela',
-  );
+  if (inputs.length) showStatus('midi.connected', { names: inputs.map((input) => input.name).join(', ') });
+  else showStatus('midi.none');
 }
 
 async function connect() {
   if (!navigator.requestMIDIAccess) {
-    showStatus('Este navegador no admite baterías USB. Usa Chrome');
+    showStatus('midi.unsupported');
     return;
   }
   try {
     access = await navigator.requestMIDIAccess();
   } catch (error) {
     const denied = ['NotAllowedError', 'SecurityError'].includes(error.name);
-    showStatus(
-      denied
-        ? 'Chrome no tiene permiso para MIDI. Actívalo en el candado de la barra'
-        : 'Chrome no ha podido iniciar el MIDI. Reinícialo y vuelve a probar',
-    );
+    showStatus(denied ? 'midi.denied' : 'midi.failed');
     return;
   }
   access.onstatechange = refreshInputs;
@@ -66,5 +67,6 @@ async function reconnect() {
   }
 }
 
+showStatus('midi.keyboard');
 $('connect').onclick = connect;
 reconnect();

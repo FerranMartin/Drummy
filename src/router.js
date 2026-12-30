@@ -5,10 +5,10 @@ import { loadLesson } from './actions.js';
 import { stopRun } from './game.js';
 import { findLesson } from './library.js';
 import { currentLesson } from './currentLesson.js';
+import { t } from './i18n/index.js';
 import { emit } from './events.js';
 import { $ } from './ui/dom.js';
 
-const APP_NAME = document.title;
 export const LIBRARY_URL = '#/';
 export const lessonUrl = (id) => `#/leccion/${id}`;
 
@@ -28,7 +28,8 @@ function goTo(url) {
   else location.hash = url;
 }
 
-function showCurrent() {
+// También sirve para repintarlo todo, por ejemplo al cambiar de idioma
+export function showCurrent() {
   if (screen === 'library') libraryScroll = window.scrollY;
   const id = location.hash.match(/^#\/leccion\/(.+)$/)?.[1];
   const lesson = findLesson(id);
@@ -38,7 +39,7 @@ function showCurrent() {
   $('player').hidden = !lesson;
   if (lesson) loadLesson(id);
   else stopRun();
-  document.title = lesson ? `${currentLesson().name} · ${APP_NAME}` : APP_NAME;
+  document.title = lesson ? `${currentLesson().name} · ${t('app.name')}` : t('app.name');
   emit('screen');
   window.scrollTo(0, lesson ? 0 : libraryScroll);
 }

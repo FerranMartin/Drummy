@@ -1,9 +1,11 @@
 // Los perfiles: el progreso y los ritmos de cada persona. Aquí están los datos y cómo
 // se combinan; dónde se guardan y cuál está abierto se decide en profiles.js.
+import { isLanguage } from '../i18n/index.js';
 import { MAX_BPM, MIN_BPM } from './lesson.js';
 import { MAX_NAME, isValidRhythm } from './rhythm.js';
 import { isNewBest } from './scoring.js';
 
+// El que se crea solo se guarda siempre con este nombre, y se enseña traducido
 export const DEFAULT_NAME = 'Mi perfil';
 export const MAX_PROFILE_NAME = 24;
 export const COLORS = ['#ff6b3d', '#5fd0e0', '#ffe07a', '#b79bff', '#8fd694', '#ff9ec2'];
@@ -13,10 +15,11 @@ const VALID_ID = /^p-[a-z0-9]+$/;
 const newId = () => `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 export const cleanProfileName = (name) => name.trim().slice(0, MAX_PROFILE_NAME).trim();
 
-export const createProfile = (name = DEFAULT_NAME, color = COLORS[0]) => ({
+export const createProfile = (name = DEFAULT_NAME, color = COLORS[0], language = null) => ({
   id: newId(),
   name,
   color,
+  language, // 'es', 'ca'... o null: el del navegador
   lesson: null, // id de la última lección abierta
   passed: {}, // lecciones superadas: { id: true }
   best: {}, // mejor resultado por lección: { id: [precisión, bpm] }
@@ -42,6 +45,7 @@ export function restoreProfile(data) {
   if (VALID_ID.test(data.id)) profile.id = data.id;
   if (typeof data.name === 'string') profile.name = cleanProfileName(data.name) || DEFAULT_NAME;
   if (COLORS.includes(data.color)) profile.color = data.color;
+  if (isLanguage(data.language)) profile.language = data.language;
   if (typeof data.lesson === 'string') profile.lesson = data.lesson;
   profile.passed = keepValid(data.passed, (value) => value === true);
   profile.best = keepValid(data.best, isBest);
@@ -65,8 +69,9 @@ export const isUntouched = ({ name, passed, best, tempos, rhythms }) =>
 
 // Une dos copias del mismo perfil sin perder nada: lo superado en cualquiera de las dos,
 // el mejor récord y todos los ritmos. En lo demás manda `local`.
-export function mergeProfiles(local, incoming) {
-  const { rhythms, newIds } = mergeRhythms(local.rhythms, incoming.rhythms);
+// `nameCopy` da nombre a la segunda versión de un ritmo.
+export function mergeProfiles(local, incoming, nameCopy) {
+  const { rhythms, newIds } = mergeRhythms(local.rhythms, incoming.rhythms, nameCopy);
   const renamed = (record) =>
     Object.fromEntries(Object.entries(record).map(([id, value]) => [newIds[id] ?? id, value]));
 
@@ -76,6 +81,7 @@ export function mergeProfiles(local, incoming) {
   }
   return {
     ...local,
+    language: local.language ?? incoming.language,
     passed: { ...local.passed, ...incoming.passed },
     tempos: { ...renamed(incoming.tempos), ...local.tempos },
     best,
@@ -85,7 +91,7 @@ export function mergeProfiles(local, incoming) {
 
 // Si un ritmo se ha cambiado en los dos sitios, se conservan las dos versiones.
 // newIds dice qué ritmos entrantes han cambiado de id: { antes: ahora }
-function mergeRhythms(local, incoming) {
+function mergeRhythms(local, incoming, nameCopy) {
   const rhythms = [...local];
   const newIds = {};
   const barsOf = (rhythm) => JSON.stringify(rhythm.bars);
@@ -99,7 +105,7 @@ function mergeRhythms(local, incoming) {
       if (!copy) {
         let id = `${rhythm.id}-b`;
         while (rhythms.some((other) => other.id === id)) id += 'b';
-        copy = { ...rhythm, id, name: `${rhythm.name.slice(0, MAX_NAME - 12)} (importado)` };
+        copy = { ...rhythm, id, name: nameCopy(rhythm.name.slice(0, MAX_NAME - 12)) };
         rhythms.push(copy);
       }
       newIds[rhythm.id] = copy.id;
@@ -119,14 +125,14 @@ export const toBackup = (profiles, date) => ({
   profiles,
 });
 
-// Devuelve { profiles } o { error }, con la explicación para el usuario
+// Devuelve { profiles } o { error }: 'unknown', 'newer' o 'empty' (los textos, en i18n/, backup.*)
 export function readBackup(data) {
   if (data?.app !== 'drummy' || !Array.isArray(data.profiles)) {
-    return { error: 'Ese archivo no es una copia de esta app.' };
+    return { error: 'unknown' };
   }
   if (data.format > BACKUP_FORMAT) {
-    return { error: 'Esa copia es de una versión más nueva. Actualiza la app y vuelve a probar.' };
+    return { error: 'newer' };
   }
   const profiles = data.profiles.filter((item) => item && typeof item === 'object').map(restoreProfile);
-  return profiles.length ? { profiles } : { error: 'Esa copia está vacía.' };
+  return profiles.length ? { profiles } : { error: 'empty' };
 }

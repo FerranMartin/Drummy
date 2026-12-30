@@ -4,12 +4,13 @@ import { COUNT_IN_BEATS } from '../core/run.js';
 import { accuracyOf } from '../core/scoring.js';
 import { run } from '../game.js';
 import { currentBpm } from '../currentLesson.js';
+import { t } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 
 function refreshScore() {
   let accuracy = '–';
-  if (run?.mode === 'demo') accuracy = 'Escucha';
+  if (run?.mode === 'demo') accuracy = t('hud.listen');
   else if (run?.mode === 'play' && accuracyOf(run.counts) !== null) accuracy = accuracyOf(run.counts) + ' %';
   $('acc').textContent = accuracy;
   $('combo').textContent = run?.combo || 0;
@@ -18,13 +19,13 @@ function refreshScore() {
 function progressText() {
   if (run.time >= 0) {
     const bar = Math.floor(run.time / run.beat / BEATS_PER_BAR) + 1;
-    return `Compás ${Math.min(run.barCount, bar)} de ${run.barCount}`;
+    return t('hud.bar', { n: Math.min(run.barCount, bar), total: run.barCount });
   }
-  if (run.mode === 'wait') return 'Toca cuando la nota llegue a la línea';
+  if (run.mode === 'wait') return t('hud.wait');
   const count = Math.floor(run.time / run.beat) + COUNT_IN_BEATS + 1;
-  return `Prepárate: ${Math.min(COUNT_IN_BEATS, Math.max(1, count))}`;
+  return t('hud.ready', { n: Math.min(COUNT_IN_BEATS, Math.max(1, count)) });
 }
 
 on('progress', () => ($('barn').textContent = progressText()));
-on('idle', () => ($('barn').textContent = `${currentBpm()} pulsos por minuto`));
+on('idle', () => ($('barn').textContent = t('hud.bpm', { bpm: currentBpm() })));
 for (const event of ['idle', 'start', 'score', 'finish']) on(event, refreshScore);

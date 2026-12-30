@@ -24,6 +24,24 @@ export const preparePath = (path) => ({
   })),
 });
 
+/* ---------- Traducir ---------- */
+
+// `texts` es lo que exporta content/<idioma>/index.js. Si falta algo, se queda el original.
+export const translateSingle = (lesson, texts) => ({
+  ...lesson,
+  ...texts.singles[lesson.id],
+  group: texts.groups[lesson.group] ?? lesson.group,
+});
+
+export function translatePath(path, texts) {
+  const { lessons = {}, ...own } = texts.paths[path.id] ?? {};
+  return {
+    ...path,
+    ...own,
+    lessons: path.lessons.map((lesson) => ({ ...lesson, ...lessons[lesson.id] })),
+  };
+}
+
 /* ---------- Comprobar ---------- */
 
 const PIECE_IDS = PIECES.map(({ id }) => id);
@@ -79,5 +97,33 @@ export function contentProblems(paths, singles) {
     if (!path.lessons.length) problems.push(`${path.id}: no tiene lecciones`);
   }
   for (const single of singles) if (!single.group) problems.push(`${single.id}: falta "group"`);
+  return problems;
+}
+
+// Lo que falta o sobra en una traducción, con el contenido tal como está escrito
+export function translationProblems(paths, singles, texts) {
+  const problems = [];
+  // `originals` es { id: textos }; `fields`, los que hay que traducir
+  const compare = (originals, translated, fields, where) => {
+    for (const id of Object.keys(originals)) {
+      for (const field of fields) {
+        if (!translated[id]?.[field]) problems.push(`${where}${id}: falta traducir "${field}"`);
+      }
+    }
+    for (const id of Object.keys(translated)) {
+      if (!originals[id]) problems.push(`${where}${id}: hay traducción, pero no existe`);
+    }
+  };
+  const byId = (items) => Object.fromEntries(items.map((item) => [item.id, item]));
+  const lessonFields = ['name', 'tip', 'count'];
+
+  compare(byId(singles), texts.singles, lessonFields, '');
+  compare(byId(paths), texts.paths, ['name', 'description'], '');
+  for (const path of paths) {
+    compare(byId(path.lessons), texts.paths[path.id]?.lessons ?? {}, lessonFields, `${path.id}/`);
+  }
+  for (const group of new Set(singles.map((single) => single.group))) {
+    if (!texts.groups[group]) problems.push(`falta traducir el grupo "${group}"`);
+  }
   return problems;
 }

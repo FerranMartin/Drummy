@@ -1,15 +1,16 @@
 // La rejilla del editor: una fila por pieza y una columna por paso.
 import { handOf, TRIPLETS } from '../core/pattern.js';
 import { PIECES, SCORE_ORDER, pieceIndex } from '../core/pieces.js';
+import { handName, language, pieceName, t } from '../i18n/index.js';
 import { hasHit } from '../core/rhythm.js';
 
 const ROWS = SCORE_ORDER.map((id) => PIECES[pieceIndex(id)]);
-const COUNTS = { 16: ['', 'e', 'y', 'a'], 12: ['', 'y', 'a'] };
 
 // onPaint(id, step, on, sameStroke): se ha pintado o borrado una casilla
 // onPiece(piece, stamp): se ha tocado el nombre de una pieza
 export function createGrid(container, { onPaint, onPiece }) {
   let steps = 0;
+  let builtIn = null; // idioma de los nombres que hay puestos
   let focused = { row: 0, step: 0 }; // la única casilla a la que se llega con Tab
   let stroke = null; // { on } mientras se arrastra el ratón
   let playhead = -1;
@@ -19,7 +20,8 @@ export function createGrid(container, { onPaint, onPiece }) {
 
   function build() {
     const perBeat = steps / 4;
-    const label = (step) => COUNTS[steps][step % perBeat] || step / perBeat + 1;
+    const counts = t(`count.${steps}`).split(' '); // lo que se dice entre tiempo y tiempo
+    const label = (step) => [step / perBeat + 1, ...counts][step % perBeat];
     const beatClass = (step) => (step % perBeat === 0 ? ' beat' : '');
     const columns = [...Array(steps).keys()];
     container.style.setProperty('--steps', steps);
@@ -29,13 +31,13 @@ export function createGrid(container, { onPaint, onPiece }) {
       ${columns.map((step) => `<span class="count${beatClass(step)}" data-count="${step}">${label(step)}</span>`).join('')}
       ${ROWS.map(
         (piece, row) => `
-          <button class="piece" data-piece="${piece.id}">${piece.name}</button>
+          <button class="piece" data-piece="${piece.id}">${pieceName(piece.id)}</button>
           ${columns
             .map(
               (
                 step,
               ) => `<button class="cell${beatClass(step)}" data-row="${row}" data-step="${step}" tabindex="-1"
-                style="--color:${piece.color}" aria-label="${piece.name}, tiempo ${Math.floor(step / perBeat) + 1}, paso ${(step % perBeat) + 1}"></button>`,
+                style="--color:${piece.color}" aria-label="${t('editor.cell', { piece: pieceName(piece.id), beat: Math.floor(step / perBeat) + 1, step: (step % perBeat) + 1 })}"></button>`,
             )
             .join('')}`,
       ).join('')}`;
@@ -94,14 +96,16 @@ export function createGrid(container, { onPaint, onPiece }) {
 
   return {
     render(bar, barSteps) {
-      if (barSteps !== steps) {
+      if (barSteps !== steps || builtIn !== language()) {
         steps = barSteps;
+        builtIn = language();
         build();
       }
       for (const cell of container.querySelectorAll('.cell')) {
         const { id } = ROWS[cell.dataset.row];
         cell.setAttribute('aria-pressed', hasHit(bar, id, cell.dataset.step));
-        cell.textContent = handOf(bar[id]?.[cell.dataset.step]) ?? '';
+        const hand = handOf(bar[id]?.[cell.dataset.step]);
+        cell.textContent = hand ? handName(hand) : '';
       }
     },
     // Marca la columna que está sonando (-1: ninguna)

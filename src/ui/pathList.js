@@ -4,6 +4,7 @@ import { pathOf } from '../library.js';
 import { currentLesson } from '../currentLesson.js';
 import { profile } from '../profiles.js';
 import { lessonUrl } from '../router.js';
+import { t } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 
@@ -18,7 +19,7 @@ function render() {
   const done = countPassed(lessons, profile.passed);
   $('lessons').innerHTML = `
     <h2>${name}</h2>
-    <div class="path-bar" role="img" aria-label="${done} de ${lessons.length} lecciones superadas">
+    <div class="path-bar" role="img" aria-label="${t('path.progress', { done, total: lessons.length })}">
       <i style="width: ${(100 * done) / lessons.length}%"></i>
     </div>
     <ol>${lessons.map((lesson, i) => item(lessons, i, lesson === current)).join('')}</ol>`;
@@ -30,7 +31,7 @@ function item(lessons, i, isCurrent) {
   const passed = Boolean(profile.passed[id]);
   // La que está abierta nunca sale bloqueada: se puede llegar a ella con un enlace
   const locked = !isCurrent && !isUnlocked(lessons, i, profile.passed);
-  const state = passed ? 'superada' : locked ? 'bloqueada' : 'pendiente';
+  const state = t(passed ? 'path.passed' : locked ? 'path.locked' : 'path.pending');
   const content = `
     <span class="dot" aria-hidden="true">${passed ? '✓' : i + 1}</span>
     <span>${name}</span>

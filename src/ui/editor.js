@@ -12,6 +12,7 @@ import { handleHit, stopRun } from '../game.js';
 import { MAX_BPM, MIN_BPM } from '../core/lesson.js';
 import { currentBpm, currentLesson } from '../currentLesson.js';
 import { profile, saveProfile } from '../profiles.js';
+import { t } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 import { createGrid } from './editorGrid.js';
@@ -55,7 +56,10 @@ function render() {
   grid.render(bars[barIndex], steps);
 
   $('e-bars').innerHTML = bars
-    .map((_, i) => `<button data-bar="${i}" aria-pressed="${i === barIndex}">Compás ${i + 1}</button>`)
+    .map(
+      (_, i) =>
+        `<button data-bar="${i}" aria-pressed="${i === barIndex}">${t('editor.bar', { n: i + 1 })}</button>`,
+    )
     .join('');
   $('e-add').disabled = $('e-copy').disabled = bars.length >= rhythm.MAX_BARS;
   $('e-remove').disabled = bars.length === 1;
@@ -66,18 +70,15 @@ function render() {
   $('e-bpm').value = bpm;
   $('e-bpmo').textContent = bpm + ' bpm';
   $('e-click').checked = profile.metronome;
-  $('e-play').textContent = isLooping() ? 'Parar' : 'Escuchar';
-  $('e-record').textContent = recording ? 'Dejar de grabar' : 'Grabar';
+  $('e-play').textContent = t(isLooping() ? 'controls.stop' : 'controls.listen');
+  $('e-record').textContent = t(recording ? 'editor.stopRecording' : 'editor.record');
   $('e-record').setAttribute('aria-pressed', recording);
   $('e-delete').hidden = !editingId;
   showFooter('main');
 }
 
-const RECORDING_HELP =
-  'Grabando: toca y cada golpe se escribe en su casilla. Deshacer quita la última vuelta.';
-
 // El pie enseña los botones normales ('main') o una pregunta ('discard', 'delete')
-function showFooter(name, message = recording ? RECORDING_HELP : '') {
+function showFooter(name, message = recording ? t('editor.recordingHelp') : '') {
   for (const footer of ['main', 'discard', 'delete']) $('e-foot-' + footer).hidden = footer !== name;
   $('e-message').textContent = message;
 }
@@ -90,7 +91,7 @@ function open({ id, name, bpm: startBpm, startPattern }) {
   bpm = startBpm;
   barIndex = 0;
   history = createHistory(startPattern);
-  $('e-title').textContent = id ? 'Editar ritmo' : 'Crear ritmo';
+  $('e-title').textContent = t(id ? 'editor.edit' : 'editor.create');
   $('e-name').value = name;
   original = snapshot();
   render();
@@ -105,7 +106,7 @@ function openCurrent() {
   const own = lesson.kind === 'own';
   open({
     id: own ? lesson.id : null,
-    name: own ? lesson.name : `${lesson.name} (mi versión)`.slice(0, rhythm.MAX_NAME),
+    name: own ? lesson.name : t('rhythm.myVersion', { name: lesson.name }).slice(0, rhythm.MAX_NAME),
     bpm: currentBpm(),
     startPattern: rhythm.patternOf(lesson),
   });
@@ -118,17 +119,17 @@ function requestClose() {
 
 function save() {
   if (rhythm.isEmpty(pattern())) {
-    showFooter('main', 'Pon al menos un golpe antes de guardar.');
+    showFooter('main', t('editor.empty'));
     return;
   }
   const saved = {
     id: editingId ?? `mio-${Date.now().toString(36)}`,
-    name: rhythm.cleanName($('e-name').value),
+    name: rhythm.cleanName($('e-name').value) || t('rhythm.default'),
     bpm,
     bars: rhythm.compactBars(pattern().bars),
   };
   if (!saveRhythm(saved)) {
-    showFooter('main', 'El navegador no ha dejado guardarlo.');
+    showFooter('main', t('notSaved'));
     return;
   }
   $('editor').close();
@@ -137,7 +138,7 @@ function save() {
 
 function remove() {
   if (!deleteRhythm(editingId)) {
-    showFooter('main', 'El navegador no ha dejado borrarlo.');
+    showFooter('main', t('editor.notDeleted'));
     return;
   }
   $('editor').close();
@@ -260,7 +261,9 @@ $('editor').addEventListener('keydown', (event) => {
 
 function followRecording(position) {
   if (!$('e-foot-main').hidden) {
-    $('e-message').textContent = position?.count ? `Prepárate: ${position.count}` : RECORDING_HELP;
+    $('e-message').textContent = position?.count
+      ? t('hud.ready', { n: position.count })
+      : t('editor.recordingHelp');
   }
   if (position?.bar !== undefined && position.bar !== barIndex) {
     barIndex = position.bar; // la rejilla sigue al bucle

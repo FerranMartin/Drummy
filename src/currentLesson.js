@@ -1,8 +1,8 @@
 // La lección abierta y cómo la va a tocar este perfil: tempo, duración y modo.
-import { findLesson, paths } from './library.js';
+import { findLesson, getPaths } from './library.js';
 import { profile } from './profiles.js';
 
-const FIRST_LESSON = paths[0].lessons[0].id;
+const FIRST_LESSON = getPaths()[0].lessons[0].id;
 
 export const currentLesson = () => findLesson(profile.lesson) ?? findLesson(FIRST_LESSON);
 export const currentBpm = () => profile.tempos[profile.lesson] || currentLesson().bpm;

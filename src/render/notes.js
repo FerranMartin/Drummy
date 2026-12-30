@@ -1,4 +1,5 @@
 // Las notas que bajan por la pista.
+import { handName } from '../i18n/index.js';
 import { KICK, PIECES } from '../core/pieces.js';
 import { MISS } from '../core/scoring.js';
 import { wasPlayed } from '../core/run.js';
@@ -30,7 +31,7 @@ function drawPad(ctx, note, depth) {
   if (piece.cymbal) drawCymbal(ctx, piece, x, top, r);
   else drawDrum(ctx, piece, x, top, r);
   if (note.hand && r > 9)
-    drawText(ctx, note.hand, x, top + 1, { size: Math.round(r * 0.72), color: COLORS.dark });
+    drawText(ctx, handName(note.hand), x, top + 1, { size: Math.round(r * 0.72), color: COLORS.dark });
 }
 
 function drawCymbal(ctx, piece, x, y, r) {

@@ -1,10 +1,27 @@
-import { describe, expect, test } from 'vitest';
-import { contentProblems, lessonProblems, preparePath, prepareSingle } from '../src/core/lesson.js';
-import { findLesson, lessonAfter, pathAfter, pathOf, paths, singles } from '../src/library.js';
+import { afterEach, describe, expect, test } from 'vitest';
+import {
+  contentProblems,
+  lessonProblems,
+  preparePath,
+  prepareSingle,
+  translationProblems,
+} from '../src/core/lesson.js';
+import { setLanguage } from '../src/i18n/index.js';
+import {
+  findLesson,
+  getPaths,
+  getSingles,
+  lessonAfter,
+  libraryProblems,
+  pathAfter,
+  pathOf,
+} from '../src/library.js';
+
+afterEach(() => setLanguage('es'));
 
 // Si este test falla, el mensaje dice qué lección tiene la errata y cuál es
-test('las lecciones y los caminos de content/ están bien escritos', () => {
-  expect(contentProblems(paths, singles)).toEqual([]);
+test('las lecciones y los caminos de content/ están bien escritos y traducidos', () => {
+  expect(libraryProblems()).toEqual([]);
 });
 
 const good = {
@@ -51,11 +68,35 @@ test('una lección de un camino solo escribe lo que cambia', () => {
   expect(lesson.bars[0].caja).toBe('....x.......x...');
 });
 
-test('cada lista se recorre en orden y no se sale a otra', () => {
-  for (const list of [singles, ...paths.map((path) => path.lessons)]) {
+test.each(['es', 'ca'])('cada lista se recorre en orden y no se sale a otra (%s)', (id) => {
+  setLanguage(id);
+  const paths = getPaths();
+  for (const list of [getSingles(), ...paths.map((path) => path.lessons)]) {
     list.forEach((lesson, i) => expect(lessonAfter(lesson)).toBe(list[i + 1] ?? null));
   }
   expect(pathOf(paths[0].lessons[0])).toBe(paths[0]);
   expect(pathAfter(paths.at(-1))).toBeNull();
   expect(findLesson('no-existe')).toBeUndefined();
+});
+
+describe('traducciones', () => {
+  test('cambian los textos, no lo que se toca', () => {
+    const original = findLesson('desde-cero/caja');
+    setLanguage('ca');
+    const translated = findLesson('desde-cero/caja');
+    expect(translated.name).toBe('La caixa al 2 i al 4');
+    expect(translated).toMatchObject({ id: original.id, bars: original.bars, goal: original.goal });
+    expect(getSingles()[0].group).toBe('Primers cops');
+  });
+
+  test('se avisa de lo que falta y de lo que sobra', () => {
+    const paths = [{ id: 'camino', lessons: [good] }];
+    const texts = { groups: {}, singles: { prueba: { name: 'Prova', tip: 'Com.' }, vieja: {} }, paths: {} };
+    const problems = translationProblems(paths, [good], texts);
+    expect(problems).toContain('prueba: falta traducir "count"');
+    expect(problems).toContain('vieja: hay traducción, pero no existe');
+    expect(problems).toContain('camino: falta traducir "name"');
+    expect(problems).toContain('camino/prueba: falta traducir "name"');
+    expect(problems).toContain('falta traducir el grupo "Pruebas"');
+  });
 });

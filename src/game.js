@@ -10,6 +10,7 @@ import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
 import { currentBarCount, currentBpm, currentLesson } from './currentLesson.js';
 import { profile, saveProfile } from './profiles.js';
 import { settings } from './settings.js';
+import { t } from './i18n/index.js';
 import { emit } from './events.js';
 
 export let run = null; // partida en marcha, o null
@@ -22,7 +23,7 @@ export const effects = {
   marks: [], // marcas del medidor pronto/tarde
 };
 
-const TEXT = { [PERFECT]: 'Perfecto', [GOOD]: 'Bien', [MISS]: 'Fallo' };
+const TEXT = { [PERFECT]: 'hit.perfect', [GOOD]: 'hit.good', [MISS]: 'hit.miss' }; // claves de i18n
 const COLOR = {
   [EXTRA]: '#ffb08e',
   [PERFECT]: '#fff3c4',
@@ -144,10 +145,10 @@ export function handleHit(piece, velocity, stamp, source) {
 function showOutcome(outcome) {
   if (!outcome) return;
   const { piece, result, error } = outcome;
-  let text = TEXT[result];
-  if (result === FAIR) text = error < 0 ? 'Pronto' : 'Tarde';
-  if (result === EXTRA) text = run.mode === 'wait' ? 'Esta no' : 'De más';
-  addCapped(effects.texts, { piece, text, color: COLOR[result] }, 12);
+  let key = TEXT[result];
+  if (result === FAIR) key = error < 0 ? 'stage.early' : 'stage.late';
+  if (result === EXTRA) key = run.mode === 'wait' ? 'hit.wrong' : 'hit.extra';
+  addCapped(effects.texts, { piece, text: t(key), color: COLOR[result] }, 12);
   emit('score');
 }
 

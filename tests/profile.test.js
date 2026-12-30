@@ -13,8 +13,10 @@ const ONE = 'x...............';
 const TWO = 'x.......x.......';
 const THREE = 'x...x...x.......';
 
+const nameCopy = (name) => `${name} (copia)`;
 const ana = {
   ...createProfile('Ana'),
+  language: 'ca',
   passed: { 'desde-cero/pulso': true },
   best: { funk: [80, 75] },
   tempos: { funk: 70 },
@@ -31,6 +33,7 @@ describe('restaurar', () => {
       id: '"><img>',
       name: '   ',
       color: 'url(x)',
+      language: 'toString',
       passed: { a: 'sí', b: true },
       best: { a: 'mucho', b: [90, 80], c: [900, 80] },
       tempos: null,
@@ -40,6 +43,7 @@ describe('restaurar', () => {
     });
     expect(restored.id).toMatch(/^p-[a-z0-9]+$/);
     expect(restored).toMatchObject({ name: 'Mi perfil', color: '#ff6b3d', barCount: 8, mode: 'play' });
+    expect(restored.language).toBeNull();
     expect(restored.passed).toEqual({ b: true });
     expect(restored.best).toEqual({ b: [90, 80] });
     expect(restored.rhythms).toEqual([rhythm('mio-2', ONE)]);
@@ -61,7 +65,7 @@ describe('combinar dos copias del mismo perfil', () => {
       tempos: { funk: 90, disco: 95 },
       rhythms: [rhythm('mio-9', TWO)],
     };
-    expect(mergeProfiles(ana, other)).toEqual({
+    expect(mergeProfiles(ana, other, nameCopy)).toEqual({
       ...ana,
       passed: { 'desde-cero/pulso': true, 'desde-cero/caja': true },
       best: { funk: [80, 75], disco: [60, 100] },
@@ -73,17 +77,23 @@ describe('combinar dos copias del mismo perfil', () => {
   test('un ritmo cambiado en los dos sitios conserva las dos versiones, cada una con su récord', () => {
     const here = { ...ana, best: { 'mio-1': [70, 80] } };
     const there = { ...ana, best: { 'mio-1': [95, 80] }, rhythms: [rhythm('mio-1', THREE)] };
-    const merged = mergeProfiles(here, there);
-    expect(merged.rhythms).toEqual([rhythm('mio-1', ONE), rhythm('mio-1-b', THREE, 'mio-1 (importado)')]);
+    const merged = mergeProfiles(here, there, nameCopy);
+    expect(merged.rhythms).toEqual([rhythm('mio-1', ONE), rhythm('mio-1-b', THREE, 'mio-1 (copia)')]);
     expect(merged.best).toEqual({ 'mio-1': [70, 80], 'mio-1-b': [95, 80] });
     // Y sigue siendo un perfil válido
     expect(restoreProfile(merged)).toEqual(merged);
   });
 
+  test('manda el idioma de aquí, si se ha elegido', () => {
+    const here = { ...ana, language: null };
+    expect(mergeProfiles(here, ana, nameCopy).language).toBe('ca');
+    expect(mergeProfiles({ ...ana, language: 'es' }, ana, nameCopy).language).toBe('es');
+  });
+
   test('importar dos veces lo mismo no duplica nada', () => {
     const there = { ...ana, rhythms: [rhythm('mio-1', THREE)] };
-    const once = mergeProfiles(ana, there);
-    expect(mergeProfiles(once, there)).toEqual(once);
+    const once = mergeProfiles(ana, there, nameCopy);
+    expect(mergeProfiles(once, there, nameCopy)).toEqual(once);
   });
 });
 
@@ -95,9 +105,9 @@ describe('copias', () => {
   });
 
   test('explica por qué no puede leer un archivo', () => {
-    expect(readBackup(null).error).toContain('no es una copia');
-    expect(load({ app: 'otra', profiles: [ana] }).error).toContain('no es una copia');
-    expect(load({ ...toBackup([ana], new Date()), format: 99 }).error).toContain('más nueva');
-    expect(load(toBackup([], new Date())).error).toContain('vacía');
+    expect(readBackup(null).error).toBe('unknown');
+    expect(load({ app: 'otra', profiles: [ana] }).error).toBe('unknown');
+    expect(load({ ...toBackup([ana], new Date()), format: 99 }).error).toBe('newer');
+    expect(load(toBackup([], new Date())).error).toBe('empty');
   });
 });

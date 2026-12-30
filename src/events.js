@@ -9,6 +9,7 @@
 //   finish    (resultado) la partida ha terminado
 //   lesson    se ha abierto otra lección
 //   screen    se ha cambiado de pantalla
+//   language  ha cambiado el idioma
 //   best      hay un nuevo récord o una lección superada
 const listeners = new Map();
 

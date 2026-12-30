@@ -3,14 +3,19 @@ import { setBarCount, setBpm, setMode } from '../actions.js';
 import { run, startRun, stopRun } from '../game.js';
 import { currentBpm, currentLesson, currentMode } from '../currentLesson.js';
 import { profile, saveProfile } from '../profiles.js';
+import { BAR_COUNTS } from '../core/profile.js';
+import { t } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $, isDialogOpen } from './dom.js';
 
 function refresh() {
-  $('play').textContent = run ? 'Parar' : 'Empezar';
+  $('play').textContent = t(run ? 'controls.stop' : 'controls.start');
   $('demo').disabled = Boolean(run);
   $('bpm').value = currentBpm();
   $('bpmo').textContent = currentBpm() + ' bpm';
+  $('bars').innerHTML = BAR_COUNTS.map(
+    (n) => `<option value="${n}">${t('controls.bars', { n })}</option>`,
+  ).join('');
   $('bars').value = profile.barCount;
   $('bars').hidden = currentLesson().kind === 'path'; // ahí la duración la pone la lección
   $('click').checked = profile.metronome;

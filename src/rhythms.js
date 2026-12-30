@@ -1,16 +1,16 @@
 // Los ritmos creados con el editor. Son del perfil abierto y se guardan con él.
 import { TRIPLETS, stepsOf } from './core/pattern.js';
+import { t } from './i18n/index.js';
 import { profile, saveProfile } from './profiles.js';
 
 // Un ritmo propio se toca como una lección más
 function toLesson(rhythm) {
   const inTriplets = stepsOf(rhythm.bars) === TRIPLETS;
-  const length = rhythm.bars.length === 1 ? 'Un compás' : `${rhythm.bars.length} compases`;
   return {
     ...rhythm,
     kind: 'own',
-    tip: `${length} en ${inTriplets ? 'tresillos' : 'semicorcheas'}, creado por ti.`,
-    count: inTriplets ? 'Cuenta: 1 y a, 2 y a, 3 y a, 4 y a.' : 'Cuenta: 1 e y a, 2 e y a, 3 e y a, 4 e y a.',
+    tip: t(inTriplets ? 'rhythm.triplets' : 'rhythm.sixteenths', { n: rhythm.bars.length }),
+    count: t(inTriplets ? 'rhythm.count12' : 'rhythm.count16'),
   };
 }
 
