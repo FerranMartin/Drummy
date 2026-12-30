@@ -2,7 +2,7 @@
 import { isCalibrating } from '../audio/calibration.js';
 import { parseHit } from '../core/mapping.js';
 import { handleHit } from '../game.js';
-import { on } from '../events.js';
+import { emit, on } from '../events.js';
 import { t } from '../i18n/index.js';
 import { settings } from '../settings.js';
 import { $, isDialogOpen } from '../ui/dom.js';
@@ -37,8 +37,12 @@ function refreshInputs() {
   const inputs = [...access.inputs.values()].filter((input) => input.state === 'connected');
   for (const input of inputs) input.onmidimessage = handleMessage;
   $('connect').hidden = inputs.length > 0;
-  if (inputs.length) showStatus('midi.connected', { names: inputs.map((input) => input.name).join(', ') });
-  else showStatus('midi.none');
+  if (!inputs.length) {
+    showStatus('midi.none');
+    return;
+  }
+  showStatus('midi.connected', { names: inputs.map((input) => input.name).join(', ') });
+  emit('kit');
 }
 
 async function connect() {
@@ -51,6 +55,7 @@ async function connect() {
   } catch (error) {
     const denied = ['NotAllowedError', 'SecurityError'].includes(error.name);
     showStatus(denied ? 'midi.denied' : 'midi.failed');
+    if (!denied) emit('problem', error);
     return;
   }
   access.onstatechange = refreshInputs;

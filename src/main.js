@@ -1,4 +1,5 @@
 // Arranque de la app.
+import { reportVisit } from './analytics/index.js'; // el primero, para enterarse de los errores de los demás
 import { updateRun } from './game.js';
 import { libraryProblems } from './library.js';
 import { screen, startRouter } from './router.js';
@@ -30,6 +31,7 @@ function frame() {
 startRouter(); // enseña la pantalla que diga la dirección
 askWhoPlays();
 frame();
+reportVisit();
 
 // Mientras desarrollas, las erratas de content/ salen en la consola al guardar
 if (import.meta.env.DEV) for (const problem of libraryProblems()) console.error(problem);

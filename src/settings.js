@@ -10,17 +10,19 @@ const defaults = () => ({
   delayMs: 0, // retardo a compensar
   soundOnKeys: true, // sonar al tocar con el teclado
   soundOnMidi: false, // sonar al tocar con la batería USB
+  shareUsage: !globalThis.navigator?.globalPrivacyControl, // analíticas anónimas
   keys: defaultKeys(), // tecla de cada pieza: [[código, texto], ...]
   midi: defaultMidi(), // notas MIDI de cada pieza: [[nota, ...], ...]
 });
 
 // Combina lo guardado con los valores por defecto. Aguanta datos incompletos.
 export function restoreSettings(saved) {
-  const { delayMs, soundOnKeys, soundOnMidi, keys, midi } = { ...defaults(), ...saved };
+  const { delayMs, soundOnKeys, soundOnMidi, shareUsage, keys, midi } = { ...defaults(), ...saved };
   return {
     delayMs,
     soundOnKeys,
     soundOnMidi,
+    shareUsage,
     keys: keys?.length === PIECES.length ? keys : defaultKeys(),
     midi: midi?.length === PIECES.length ? midi : defaultMidi(),
   };

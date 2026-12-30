@@ -23,6 +23,7 @@ export const createProfile = (name = DEFAULT_NAME, color = COLORS[0], language =
   lesson: null, // id de la última lección abierta
   passed: {}, // lecciones superadas: { id: true }
   best: {}, // mejor resultado por lección: { id: [precisión, bpm] }
+  attempts: {}, // veces que se ha terminado cada lección: { id: veces }
   tempos: {}, // tempo elegido por lección: { id: bpm }
   barCount: 8, // duración en compases, fuera de los caminos
   mode: 'play', // fuera de los caminos: 'play' = con ritmo, 'wait' = paso a paso
@@ -49,6 +50,7 @@ export function restoreProfile(data) {
   if (typeof data.lesson === 'string') profile.lesson = data.lesson;
   profile.passed = keepValid(data.passed, (value) => value === true);
   profile.best = keepValid(data.best, isBest);
+  profile.attempts = keepValid(data.attempts, (value) => Number.isInteger(value) && value > 0);
   profile.tempos = keepValid(data.tempos, isBpm);
   if (BAR_COUNTS.includes(data.barCount)) profile.barCount = data.barCount;
   if (['play', 'wait'].includes(data.mode)) profile.mode = data.mode;
@@ -79,8 +81,11 @@ export function mergeProfiles(local, incoming, nameCopy) {
   for (const [id, [accuracy, bpm]] of Object.entries(renamed(incoming.best))) {
     if (isNewBest(best[id], accuracy, bpm)) best[id] = [accuracy, bpm];
   }
+  const attempts = { ...incoming.attempts };
+  for (const [id, times] of Object.entries(local.attempts)) attempts[id] = Math.max(times, attempts[id] ?? 0);
   return {
     ...local,
+    attempts,
     language: local.language ?? incoming.language,
     passed: { ...local.passed, ...incoming.passed },
     tempos: { ...renamed(incoming.tempos), ...local.tempos },

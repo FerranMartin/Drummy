@@ -113,3 +113,14 @@ body[data-screen='library'] header {
     font-size: 32px;
   }
 }
+
+#library footer {
+  margin-top: 40px;
+}
+.link {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+}

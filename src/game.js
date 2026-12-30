@@ -76,15 +76,26 @@ function finishRun() {
   clearInterval(scheduleTimer);
   run = null;
   idleView = result;
+  countAttempt(result);
   if (result.mode === 'play') saveBest(accuracyOf(result.counts));
   if (currentLesson().kind === 'path') checkLesson(result);
   emit('finish', result);
+}
+
+// Cuántas veces se ha terminado cada lección. Los ritmos propios cambian: ahí no dice nada.
+function countAttempt(result) {
+  const { id, kind } = currentLesson();
+  if (kind === 'own') return;
+  result.attempt = (profile.attempts[id] ?? 0) + 1;
+  profile.attempts[id] = result.attempt;
+  saveProfile();
 }
 
 // Anota en el resultado si se ha superado la lección, para que lo cuente la tarjeta
 function checkLesson(result) {
   result.passedLesson = passesLesson(currentLesson(), result, currentBpm());
   if (!result.passedLesson) return;
+  result.firstPass = !profile.passed[profile.lesson];
   profile.passed[profile.lesson] = true;
   saveProfile();
   emit('best');

@@ -38,6 +38,8 @@ export default {
   'library.own': 'Els meus ritmes',
   'library.singles': 'Lliçons soltes',
   'library.singlesHelp': 'Per practicar una cosa concreta, sense ordre.',
+  'library.usage': 'L’app envia dades d’ús anònimes per millorar les lliçons.',
+  'library.usageMore': 'Mira quines o desactiva-ho',
   'library.record': 'Rècord: {accuracy} % a {bpm}',
   'path.progress': '{done} de {total} lliçons superades',
   'path.complete': 'Camí completat',
@@ -151,6 +153,10 @@ export default {
   'settings.sound': 'So',
   'settings.soundKeys': 'Sona en tocar amb el teclat',
   'settings.soundMidi': 'Sona en tocar amb la bateria USB (deixa-ho apagat si ja sona sola)',
+  'settings.usage': 'Dades d’ús',
+  'settings.usageHelp':
+    'Serveixen per arreglar errors i veure quines lliçons són massa fàcils o difícils. S’envien la lliçó que toques i com ha anat, si fas servir bateria USB, l’idioma, el navegador i els errors de l’app. Mai no s’envien noms, perfils ni els ritmes que crees. Els guarda PostHog a la Unió Europea.',
+  'settings.share': 'Envia dades d’ús anònimes',
   'dialog.done': 'Fet',
 
   // Perfiles

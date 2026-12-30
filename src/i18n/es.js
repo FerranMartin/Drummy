@@ -38,6 +38,8 @@ export default {
   'library.own': 'Mis ritmos',
   'library.singles': 'Lecciones sueltas',
   'library.singlesHelp': 'Para practicar algo concreto, sin orden.',
+  'library.usage': 'La app envía datos de uso anónimos para mejorar las lecciones.',
+  'library.usageMore': 'Ver cuáles o desactivarlo',
   'library.record': 'Récord: {accuracy} % a {bpm}',
   'path.progress': '{done} de {total} lecciones superadas',
   'path.complete': 'Camino completado',
@@ -151,6 +153,10 @@ export default {
   'settings.sound': 'Sonido',
   'settings.soundKeys': 'Sonar al tocar con el teclado',
   'settings.soundMidi': 'Sonar al tocar con la batería USB (déjalo apagado si ya suena sola)',
+  'settings.usage': 'Datos de uso',
+  'settings.usageHelp':
+    'Sirven para arreglar errores y ver qué lecciones son demasiado fáciles o difíciles. Se envían la lección que tocas y cómo ha ido, si usas batería USB, el idioma, el navegador y los errores de la app. Nunca se envían nombres, perfiles ni los ritmos que creas. Los guarda PostHog en la Unión Europea.',
+  'settings.share': 'Enviar datos de uso anónimos',
   'dialog.done': 'Listo',
 
   // Perfiles

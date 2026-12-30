@@ -39,6 +39,7 @@ src/
   audio/       Reloj de audio, sonidos, bucle y calibración
   input/       Teclado y batería USB
   render/      Dibujo de la pista en el canvas
+  analytics/   Analíticas anónimas: qué se envía (report.js) y cuándo (index.js)
   ui/          Biblioteca, controles, tarjetas, ajustes y editor de ritmos
   styles/      Estilos, un archivo por zona
   router.js    Qué pantalla se ve: la biblioteca (#/) o una lección (#/leccion/<id>)
@@ -135,8 +136,25 @@ El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por go
 
 ## Perfiles y copias
 
-Cada perfil guarda su idioma, su progreso, sus récords, su tempo por lección y sus ritmos. Las teclas, los pads y el retardo son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
+Cada perfil guarda su idioma, su progreso, sus récords, sus intentos y su tempo por lección y sus ritmos. Las teclas, los pads y el retardo son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
 
 Todo se guarda en el navegador (`localStorage`), así que se pierde si se borran los datos del sitio. Desde la ventana de perfiles se exporta a un archivo y se importa en otro ordenador. Al importar un perfil que ya existe se combinan los dos: queda lo superado en cualquiera, el mejor récord y todos los ritmos.
 
 Los datos de un perfil están en `src/core/profile.js`. Si añades un campo, ponlo en `createProfile` y compruébalo en `restoreProfile`: lo que no se comprueba ahí se descarta al leerlo.
+
+## Analíticas
+
+La web publicada envía a [PostHog](https://eu.posthog.com), en la UE, los errores y cómo van las lecciones. En `localhost` no se envía nada, y cualquiera lo puede apagar en Ajustes. Si el navegador pide privacidad (`globalPrivacyControl`), viene apagado.
+
+| Evento              | Cuándo                                                        |
+| ------------------- | ------------------------------------------------------------- |
+| `app_abierta`       | Al abrir la web                                               |
+| `leccion_empezada`  | Al empezar a tocar una lección                                |
+| `leccion_terminada` | Al acabarla, con la precisión, el intento y si se ha superado |
+| `leccion_saltada`   | Al pulsar «Ya me la sé»                                       |
+| `bateria_conectada` | La primera vez que se conecta una batería USB en la visita    |
+| `$exception`        | Cuando algo falla                                             |
+
+No se envían nombres, perfiles ni ritmos propios, y no se guarda nada para reconocer a nadie: cada visita lleva un identificador al azar que se olvida al cerrar la página. Todo lo que sale está en `src/analytics/report.js`. Si añades un dato, actualiza también el texto de Ajustes (`settings.usageHelp`).
+
+La clave del proyecto va en `.env.production`. Es pública: solo sirve para enviar. Sin clave no se envía nada.

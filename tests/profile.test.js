@@ -18,6 +18,7 @@ const ana = {
   ...createProfile('Ana'),
   language: 'ca',
   passed: { 'desde-cero/pulso': true },
+  attempts: { 'desde-cero/pulso': 3 },
   best: { funk: [80, 75] },
   tempos: { funk: 70 },
   rhythms: [rhythm('mio-1', ONE)],
@@ -61,6 +62,7 @@ describe('combinar dos copias del mismo perfil', () => {
     const other = {
       ...ana,
       passed: { 'desde-cero/caja': true },
+      attempts: { 'desde-cero/pulso': 2, 'desde-cero/caja': 1 },
       best: { funk: [75, 90], disco: [60, 100] },
       tempos: { funk: 90, disco: 95 },
       rhythms: [rhythm('mio-9', TWO)],
@@ -68,6 +70,7 @@ describe('combinar dos copias del mismo perfil', () => {
     expect(mergeProfiles(ana, other, nameCopy)).toEqual({
       ...ana,
       passed: { 'desde-cero/pulso': true, 'desde-cero/caja': true },
+      attempts: { 'desde-cero/pulso': 3, 'desde-cero/caja': 1 },
       best: { funk: [80, 75], disco: [60, 100] },
       tempos: { funk: 70, disco: 95 },
       rhythms: [rhythm('mio-1', ONE), rhythm('mio-9', TWO)],

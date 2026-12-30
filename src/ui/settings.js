@@ -59,6 +59,7 @@ function render() {
   $('lago').textContent = settings.delayMs + ' ms';
   $('sndk').checked = settings.soundOnKeys;
   $('sndm').checked = settings.soundOnMidi;
+  $('share').checked = settings.shareUsage;
 }
 
 function setupButton(id, piece, kind, value, prompt) {
@@ -95,10 +96,15 @@ $('lag').oninput = (event) => setDelay(Number(event.target.value));
 
 /* ---------- Botones de la ventana ---------- */
 
-$('setup').onclick = () => {
+function open() {
   stopRun();
   render();
   $('dlg').showModal();
+}
+$('setup').onclick = open;
+$('privacy').onclick = () => {
+  open();
+  $('share').focus(); // baja hasta esa casilla
 };
 $('close').onclick = () => $('dlg').close();
 $('dlg').onclose = () => {
@@ -117,5 +123,9 @@ $('sndk').onchange = (event) => {
 };
 $('sndm').onchange = (event) => {
   settings.soundOnMidi = event.target.checked;
+  saveSettings();
+};
+$('share').onchange = (event) => {
+  settings.shareUsage = event.target.checked;
   saveSettings();
 };

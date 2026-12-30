@@ -37,4 +37,5 @@ export function markAsPassed() {
   profile.passed[currentLesson().id] = true;
   saveProfile();
   emit('best');
+  emit('skip');
 }
