@@ -1,0 +1,42 @@
+dialog {
+  border: 0;
+  border-radius: 18px;
+  background: #4a1220;
+  color: #fbf1df;
+  width: min(560px, calc(100% - 24px));
+  padding: 22px;
+  max-height: calc(100% - 24px);
+}
+dialog::backdrop {
+  background: #14040acc;
+}
+dialog h2 {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+dialog h3 {
+  font-size: 17px;
+  margin: 18px 0 2px;
+}
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 4px 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.map b {
+  font-weight: 600;
+}
+.map button {
+  padding: 0 8px;
+  font-size: 15px;
+}
+.wait {
+  background: #f2b640 !important;
+  color: #27060c;
+}
+#lag {
+  flex: 1;
+  width: auto;
+}

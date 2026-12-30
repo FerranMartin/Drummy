@@ -1,23 +1,23 @@
-// Convierte los patrones de un ejercicio en notas con su momento exacto.
-import { PIECES, pieceIndex } from '../data/pieces.js';
+// Convierte los patrones de una lección en notas con su momento exacto.
+import { handOf, isHit } from './pattern.js';
+import { PIECES, pieceIndex } from './pieces.js';
 import { MAX_WINDOW, PENDING } from './scoring.js';
 
 export const BEATS_PER_BAR = 4;
 
-export function buildNotes(exercise, bpm, barCount) {
+export function buildNotes(lesson, bpm, barCount) {
   const secondsPerBar = (BEATS_PER_BAR * 60) / bpm;
   const notes = [];
 
   for (let barIndex = 0; barIndex < barCount; barIndex++) {
-    const bar = exercise.bars[barIndex % exercise.bars.length];
+    const bar = lesson.bars[barIndex % lesson.bars.length];
     for (const [id, pattern] of Object.entries(bar)) {
       for (let step = 0; step < pattern.length; step++) {
-        if (pattern[step] !== 'x') continue;
-        const hand = exercise.sticking?.[id]?.[step];
+        if (!isHit(pattern[step])) continue;
         notes.push({
           time: (barIndex + step / pattern.length) * secondsPerBar, // segundos
           piece: pieceIndex(id),
-          hand: hand === '.' ? undefined : hand,
+          hand: handOf(pattern[step]), // D, I o nada
           result: PENDING,
           window: MAX_WINDOW, // margen para acertarla, en segundos
         });

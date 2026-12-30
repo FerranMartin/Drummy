@@ -84,3 +84,6 @@ export const KICK = 7; // índice del bombo en PIECES
 export const LANE_COUNT = 7; // carriles de la pista (todas las piezas menos el bombo)
 
 export const pieceIndex = (id) => PIECES.findIndex((piece) => piece.id === id);
+
+// Orden de partitura, de arriba abajo: platos, tambores y bombo. Lo usan el editor y la biblioteca.
+export const SCORE_ORDER = ['crash', 'ride', 'charles', 'tom1', 'tom2', 'caja', 'base', 'bombo'];

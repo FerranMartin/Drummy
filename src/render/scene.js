@@ -1,5 +1,5 @@
 // Pinta la pista entera en cada fotograma.
-import { KICK, LANE_COUNT, PIECES } from '../data/pieces.js';
+import { KICK, LANE_COUNT, PIECES } from '../core/pieces.js';
 import { BEATS_PER_BAR } from '../core/notes.js';
 import { COUNT_IN_BEATS } from '../core/run.js';
 import { MAX_WINDOW, PERFECT_WINDOW } from '../core/scoring.js';

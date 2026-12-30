@@ -1,5 +1,5 @@
 // Dirige la partida: une las reglas (core/) con el audio y avisa a la interfaz.
-import { PIECES } from './data/pieces.js';
+import { PIECES } from './core/pieces.js';
 import { BEATS_PER_BAR } from './core/notes.js';
 import { EXTRA, FAIR, GOOD, MISS, PERFECT, accuracyOf, isNewBest } from './core/scoring.js';
 import { passesLesson } from './core/path.js';
@@ -7,8 +7,7 @@ import * as rules from './core/run.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './audio/engine.js';
 import { playClick, playPiece } from './audio/sounds.js';
 import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
-import { currentBarCount, currentBpm, currentExercise, prefs, savePrefs } from './prefs.js';
-import { isLesson } from './library.js';
+import { currentBarCount, currentBpm, currentLesson, prefs, savePrefs } from './prefs.js';
 import { emit } from './events.js';
 
 export let run = null; // partida en marcha, o null
@@ -45,7 +44,7 @@ export async function startRun(mode) {
   effects.texts.length = 0;
   effects.marks.length = 0;
 
-  run = rules.createRun(mode, currentExercise(), currentBpm(), currentBarCount());
+  run = rules.createRun(mode, currentLesson(), currentBpm(), currentBarCount());
   startAt = audioCtx.currentTime + 0.2 + rules.COUNT_IN_BEATS * run.beat;
   nextBeat = -rules.COUNT_IN_BEATS;
   nextDemoNote = 0;
@@ -62,7 +61,7 @@ export function stopRun() {
 function stopQuietly() {
   clearInterval(scheduleTimer);
   run = null;
-  idleView = rules.createPreview(currentExercise(), currentBpm(), currentBarCount());
+  idleView = rules.createPreview(currentLesson(), currentBpm(), currentBarCount());
 }
 
 function finishRun() {
@@ -75,22 +74,22 @@ function finishRun() {
   run = null;
   idleView = result;
   if (result.mode === 'play') saveBest(accuracyOf(result.counts));
-  if (isLesson(currentExercise())) checkLesson(result);
+  if (currentLesson().kind === 'path') checkLesson(result);
   emit('finish', result);
 }
 
 // Anota en el resultado si se ha superado la lección, para que lo cuente la tarjeta
 function checkLesson(result) {
-  result.passedLesson = passesLesson(currentExercise(), result, currentBpm());
+  result.passedLesson = passesLesson(currentLesson(), result, currentBpm());
   if (!result.passedLesson) return;
-  prefs.passed[prefs.exercise] = true;
+  prefs.passed[prefs.lesson] = true;
   savePrefs();
   emit('best');
 }
 
 function saveBest(accuracy) {
-  if (!isNewBest(prefs.best[prefs.exercise], accuracy, currentBpm())) return;
-  prefs.best[prefs.exercise] = [accuracy, currentBpm()];
+  if (!isNewBest(prefs.best[prefs.lesson], accuracy, currentBpm())) return;
+  prefs.best[prefs.lesson] = [accuracy, currentBpm()];
   savePrefs();
   emit('best');
 }

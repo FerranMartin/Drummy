@@ -1,0 +1,48 @@
+// La columna de la izquierda: las lecciones del camino. En una lección suelta no aparece.
+import { countPassed, isUnlocked } from '../core/path.js';
+import { pathOf } from '../library.js';
+import { currentLesson, prefs } from '../prefs.js';
+import { lessonUrl } from '../router.js';
+import { on } from '../events.js';
+import { $ } from './dom.js';
+
+function render() {
+  const current = currentLesson();
+  const path = pathOf(current);
+  $('lessons').hidden = !path;
+  $('player').classList.toggle('in-path', Boolean(path));
+  if (!path) return;
+
+  const { name, lessons } = path;
+  const done = countPassed(lessons, prefs.passed);
+  $('lessons').innerHTML = `
+    <h2>${name}</h2>
+    <div class="path-bar" role="img" aria-label="${done} de ${lessons.length} lecciones superadas">
+      <i style="width: ${(100 * done) / lessons.length}%"></i>
+    </div>
+    <ol>${lessons.map((lesson, i) => item(lessons, i, lesson === current)).join('')}</ol>`;
+  $('lessons').querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function item(lessons, i, isCurrent) {
+  const { id, name } = lessons[i];
+  const passed = Boolean(prefs.passed[id]);
+  // La que está abierta nunca sale bloqueada: se puede llegar a ella con un enlace
+  const locked = !isCurrent && !isUnlocked(lessons, i, prefs.passed);
+  const state = passed ? 'superada' : locked ? 'bloqueada' : 'pendiente';
+  const content = `
+    <span class="dot" aria-hidden="true">${passed ? '✓' : i + 1}</span>
+    <span>${name}</span>
+    <span class="sr">, ${state}</span>`;
+  return `
+    <li class="${passed ? 'passed' : ''}">
+      ${
+        locked
+          ? `<span class="les locked">${content}</span>`
+          : `<a class="les" href="${lessonUrl(id)}"${isCurrent ? ' aria-current="page"' : ''}>${content}</a>`
+      }
+    </li>`;
+}
+
+on('lesson', render);
+on('best', render);

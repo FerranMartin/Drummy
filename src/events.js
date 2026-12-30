@@ -7,7 +7,8 @@
 //   hit       ({ piece, stamp }) alguien ha golpeado una pieza
 //   score     ha cambiado la puntuación
 //   finish    (resultado) la partida ha terminado
-//   exercise  se ha elegido otro ejercicio
+//   lesson    se ha abierto otra lección
+//   screen    se ha cambiado de pantalla
 //   best      hay un nuevo récord o una lección superada
 const listeners = new Map();
 

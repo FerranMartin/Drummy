@@ -25,44 +25,84 @@ Abre en Chrome la dirección que aparece (normalmente `http://localhost:5173`). 
 
 ```
 src/
-  data/      Piezas de la batería, ejercicios y caminos
-  core/      Reglas del juego: notas, puntuación, teclas, caminos y edición de ritmos. Sin pantalla ni sonido
-  audio/     Reloj de audio, sonidos y calibración
-  input/     Teclado y batería USB
-  render/    Dibujo de la pista en el canvas
-  ui/        Lista de ejercicios, controles, tarjetas, ajustes y editor de ritmos
-  game.js    Dirige la partida: une reglas y audio
-  events.js  Avisos de la partida a la interfaz
-  library.js Ejercicios, lecciones y ritmos propios
-  prefs.js   Lo que se guarda en el navegador
-tests/       Tests de data/, core/, library.js y prefs.js
+  content/     Las lecciones y los caminos. Es lo único que se toca para añadir contenido
+    paths/       Un archivo por camino
+    singles.js   Las lecciones sueltas
+    patterns.js  Patrones que se repiten, con nombre
+  core/        Reglas: patrones, puntuación, caminos, teclas y edición de ritmos. Sin pantalla ni sonido
+  audio/       Reloj de audio, sonidos, bucle y calibración
+  input/       Teclado y batería USB
+  render/      Dibujo de la pista en el canvas
+  ui/          Biblioteca, controles, tarjetas, ajustes y editor de ritmos
+  styles/      Estilos, un archivo por zona
+  router.js    Qué pantalla se ve: la biblioteca (#/) o una lección (#/leccion/<id>)
+  library.js   El catálogo: junta caminos, lecciones sueltas y ritmos propios
+  rhythms.js   Los ritmos creados con el editor
+  game.js      Dirige la partida: une reglas y audio
+  events.js    Avisos de la partida a la interfaz
+  prefs.js     Preferencias y progreso
+  migrate.js   Convierte lo guardado por versiones anteriores
+tests/
 ```
 
 Todos los golpes, vengan de donde vengan, pasan por `handleHit` en `src/game.js`.
 
-## Caminos
+## Crear lecciones y caminos
 
-Un camino es una serie de lecciones encadenadas: al superar una se abre la siguiente. Están en `src/data/paths.js`, con el mismo formato que los ejercicios más un objetivo (precisión y tempo). Para añadir un camino, copia uno y cambia sus lecciones; aparece solo en la pestaña «Camino». No cambies los `id` de las lecciones publicadas: con ellos se guarda el progreso.
-
-## Crear ritmos
-
-El botón «Crear ritmo» abre un editor con una casilla por golpe. «Crear mi versión» abre una copia del ejercicio elegido. «Grabar» funciona como un pedal de loop: da cuatro clics de entrada y escribe en la casilla más cercana cada golpe que toques, vuelta tras vuelta.
-
-Tus ritmos se guardan en el navegador (`localStorage`), así que no pasan a otro navegador ni a otro ordenador.
-
-## Añadir un ejercicio a la app
-
-Copia uno en `src/data/exercises.js` y cambia los patrones: `x` es un golpe y `.` un silencio. Con 16 pasos cada tiempo se divide en cuatro; con 12, en tres.
+Una lección es un objeto. No hay que tocar nada más: la biblioteca, los tests y el progreso la recogen solos.
 
 ```js
 {
-  group: 'Ritmos',
+  id: 'mi-ritmo',
   name: 'Mi ritmo',
   bpm: 80,
-  bars: [{ charles: 'x.x.x.x.x.x.x.x.', bombo: 'x.......x.......', caja: '....x.......x...' }],
+  bars: [{ charles: EIGHTHS, bombo: 'x... .... x.x. ....', caja: BACKBEAT }],
   tip: 'Cómo tocarlo.',
   count: 'Cómo contarlo.',
 }
 ```
 
-`npm test` avisa si hay una errata en un patrón.
+**Patrones.** `bars` es una lista de compases, y cada compás tiene una fila por pieza: `crash`, `charles`, `caja`, `tom1`, `tom2`, `base`, `ride` o `bombo`. En una fila, cada marca es un paso:
+
+| Marca | Significa                 |
+| ----- | ------------------------- |
+| `x`   | Un golpe                  |
+| `D`   | Un golpe con la derecha   |
+| `I`   | Un golpe con la izquierda |
+| `.`   | Silencio                  |
+| ` `   | Nada: separa los tiempos  |
+
+Con 16 pasos cada tiempo se divide en cuatro; con 12, en tres. Si se dan menos compases de los que se tocan, se repiten.
+
+**Lección suelta.** Va en `src/content/singles.js` y lleva además `group`, el apartado de la biblioteca en el que sale.
+
+**Camino.** Crea un archivo en `src/content/paths/` y añádelo a la lista de `index.js`:
+
+```js
+export default {
+  id: 'mi-camino',
+  name: 'Mi camino',
+  description: 'Qué se aprende.',
+  lessons: [/* en orden: al superar una se abre la siguiente */],
+};
+```
+
+Las lecciones de un camino pueden llevar además:
+
+| Campo      | Qué es                                                             | Si no se pone |
+| ---------- | ------------------------------------------------------------------ | ------------- |
+| `goal`     | Precisión para superarla, en %                                     | `75`          |
+| `barCount` | Compases que se tocan                                              | `4`           |
+| `mode`     | `'play'` con ritmo, o `'wait'` paso a paso (se supera sin errores) | `'play'`      |
+
+Para superarla hay que tocarla, como mínimo, al `bpm` de la lección.
+
+**Erratas.** Con `npm run dev` salen en la consola del navegador, y `npm test` también las caza. Dicen dónde está el fallo: `mi-camino/uno: compás 1, caja: tiene 15 pasos y son 16 o 12`.
+
+**No cambies un `id` ya publicado:** con él se guarda el progreso de quien la ha tocado. El nombre sí se puede cambiar.
+
+## Crear ritmos desde la app
+
+El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por golpe. «Crear mi versión», dentro de una lección, abre una copia para cambiarla. «Grabar» funciona como un pedal de loop: da cuatro clics de entrada y escribe en la casilla más cercana cada golpe que toques, vuelta tras vuelta.
+
+Tus ritmos se guardan en el navegador (`localStorage`), así que no pasan a otro navegador ni a otro ordenador.

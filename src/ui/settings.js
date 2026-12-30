@@ -1,5 +1,5 @@
 // La ventana de ajustes: asignar teclas y pads, calibrar el retardo y elegir sonidos.
-import { PIECES } from '../data/pieces.js';
+import { PIECES } from '../core/pieces.js';
 import { assignKey, assignNote, defaultKeys, defaultMidi } from '../core/mapping.js';
 import { cancelCalibration, isCalibrating, startCalibration } from '../audio/calibration.js';
 import { stopRun } from '../game.js';

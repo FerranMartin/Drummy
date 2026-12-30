@@ -1,5 +1,5 @@
 // El fondo: telón, focos y pista. No cambia, así que se dibuja una vez y se reutiliza.
-import { LANE_COUNT } from '../data/pieces.js';
+import { LANE_COUNT } from '../core/pieces.js';
 import { layout, project, trackX } from './layout.js';
 import { COLORS, fillPolygon } from './shapes.js';
 

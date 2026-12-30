@@ -1,28 +1,28 @@
 // Las reglas de una partida, sin pantalla ni sonido.
 // Los tiempos van en segundos y el 0 es el primer tiempo del primer compás.
-import { PIECES } from '../data/pieces.js';
+import { PIECES } from './pieces.js';
 import { BEATS_PER_BAR, buildNotes, groupChords } from './notes.js';
 import { EXTRA, FAIR, GOOD, MISS, PENDING, PERFECT, gradeError } from './scoring.js';
 
 export const COUNT_IN_BEATS = 4; // clics antes de empezar
 
 // Lo que se ve en la pista cuando no se está tocando
-export function createPreview(exercise, bpm, barCount) {
+export function createPreview(lesson, bpm, barCount) {
   const beat = 60 / bpm;
   return {
     mode: 'idle',
     beat, // duración de un tiempo
     barCount,
-    notes: buildNotes(exercise, bpm, barCount),
+    notes: buildNotes(lesson, bpm, barCount),
     time: -0.35 * beat, // posición actual en la canción
     length: barCount * BEATS_PER_BAR * beat,
   };
 }
 
 // mode: 'play' (con ritmo), 'wait' (paso a paso) o 'demo' (escuchar)
-export function createRun(mode, exercise, bpm, barCount) {
+export function createRun(mode, lesson, bpm, barCount) {
   const run = {
-    ...createPreview(exercise, bpm, barCount),
+    ...createPreview(lesson, bpm, barCount),
     mode,
     combo: 0,
     counts: [0, 0, 0, 0, 0], // golpes por resultado (ver scoring.js)

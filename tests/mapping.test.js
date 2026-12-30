@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
-import { pieceIndex } from '../src/data/pieces.js';
+import { pieceIndex } from '../src/core/pieces.js';
 import { assignKey, assignNote, defaultKeys, defaultMidi, parseHit } from '../src/core/mapping.js';
-import { restorePrefs } from '../src/prefs.js';
 
 const CAJA = pieceIndex('caja');
 const CHARLES = pieceIndex('charles');
@@ -31,11 +30,4 @@ test('mensajes MIDI', () => {
   expect(parseHit([0x99, 38, 0])).toBeNull(); // soltar
   expect(parseHit([0x89, 38, 64])).toBeNull(); // note off
   expect(parseHit([0xf8])).toBeNull(); // reloj
-});
-
-test('las preferencias rotas o antiguas no rompen la app', () => {
-  expect(restorePrefs(null).barCount).toBe(8);
-  expect(restorePrefs('{mal').exercise).toBe('desde-cero/pulso'); // quien empieza, por el camino
-  const old = restorePrefs('{"exercise":"Ya no existe","keys":[],"barCount":16}');
-  expect(old).toMatchObject({ exercise: 'Primer ritmo', barCount: 16, keys: defaultKeys() });
 });

@@ -12,11 +12,12 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Passion+One:wght@400;700&display=swap"
     />
-    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/styles/index.css" />
   </head>
   <body>
     <div class="app">
       <header>
+        <a id="back" class="button" href="#/"><span aria-hidden="true">←</span> Biblioteca</a>
         <h1>Escuela de batería</h1>
         <span id="midi" class="soft" role="status">Tocando con el teclado</span>
         <button id="create">Crear ritmo</button>
@@ -24,68 +25,88 @@
         <button id="setup">Ajustes</button>
       </header>
 
-      <!-- La lista de ejercicios la rellena src/ui/lessons.js -->
-      <nav id="lessons" aria-label="Lecciones">
-        <div class="seg" role="group" aria-label="Qué practicar">
-          <button id="v-path">Camino</button>
-          <button id="v-free">Ejercicios</button>
-        </div>
-        <div id="list"></div>
-      </nav>
-
-      <main>
-        <div id="stage">
-          <canvas id="cv" aria-label="Pista de notas"></canvas>
-          <div id="hud">
-            <div>
-              <div class="big" id="acc">–</div>
-              <p id="barn"></p>
-            </div>
-            <div>
-              <div class="big" id="combo">0</div>
-              <p>golpes seguidos</p>
-            </div>
-          </div>
-          <!-- Tarjeta de inicio y de resultados -->
-          <div id="over"></div>
-        </div>
-
-        <div id="bar" class="row">
-          <button id="play" class="go">Empezar</button>
-          <button id="demo">Escuchar</button>
-          <div class="tempo">
-            <button id="slower" aria-label="Más lento">−</button>
-            <input id="bpm" type="range" min="40" max="180" aria-label="Tempo" />
-            <button id="faster" aria-label="Más rápido">+</button>
-            <output id="bpmo"></output>
-          </div>
-          <div class="seg" role="group" aria-label="Modo">
-            <button id="m-play">Con ritmo</button>
-            <button id="m-wait">Paso a paso</button>
-          </div>
-          <select id="bars" aria-label="Duración">
-            <option value="4">4 compases</option>
-            <option value="8">8 compases</option>
-            <option value="16">16 compases</option>
-            <option value="32">32 compases</option>
-          </select>
-          <label class="ck"><input type="checkbox" id="click" />Metrónomo</label>
-        </div>
+      <!-- Pantalla principal. La rellena src/ui/library.js -->
+      <main id="library" hidden>
+        <section>
+          <h2>Caminos</h2>
+          <p class="soft">Lecciones en orden, cada una un poco más difícil que la anterior.</p>
+          <div id="l-paths"></div>
+        </section>
+        <section id="l-own">
+          <h2>Mis ritmos</h2>
+          <div id="l-own-list" class="cards"></div>
+        </section>
+        <section>
+          <h2>Lecciones sueltas</h2>
+          <p class="soft">Para practicar algo concreto, sin orden.</p>
+          <div id="l-singles"></div>
+        </section>
       </main>
 
-      <aside id="side">
-        <div>
-          <h2 id="lname"></h2>
-          <p id="ltip"></p>
-          <p id="lcount" class="soft"></p>
-          <button id="skip" class="spaced">Ya me la sé</button>
-          <button id="edit" class="spaced">Crear mi versión</button>
-        </div>
-        <div>
-          <svg id="kit" viewBox="0 0 260 215" role="img" aria-label="La batería vista desde tu asiento"></svg>
-          <p class="soft">La batería vista desde tu asiento. Se iluminan las piezas de este ejercicio.</p>
-        </div>
-      </aside>
+      <!-- Pantalla para tocar una lección -->
+      <div id="player" hidden>
+        <!-- Las lecciones del camino. Lo rellena src/ui/pathList.js -->
+        <nav id="lessons" aria-label="Lecciones del camino"></nav>
+
+        <main>
+          <div id="stage">
+            <canvas id="cv" aria-label="Pista de notas"></canvas>
+            <div id="hud">
+              <div>
+                <div class="big" id="acc">–</div>
+                <p id="barn"></p>
+              </div>
+              <div>
+                <div class="big" id="combo">0</div>
+                <p>golpes seguidos</p>
+              </div>
+            </div>
+            <!-- Tarjeta de inicio y de resultados -->
+            <div id="over"></div>
+          </div>
+
+          <div id="bar" class="row">
+            <button id="play" class="go">Empezar</button>
+            <button id="demo">Escuchar</button>
+            <div class="tempo">
+              <button id="slower" aria-label="Más lento">−</button>
+              <input id="bpm" type="range" min="40" max="180" aria-label="Tempo" />
+              <button id="faster" aria-label="Más rápido">+</button>
+              <output id="bpmo"></output>
+            </div>
+            <div class="seg" role="group" aria-label="Modo">
+              <button id="m-play">Con ritmo</button>
+              <button id="m-wait">Paso a paso</button>
+            </div>
+            <select id="bars" aria-label="Duración">
+              <option value="4">4 compases</option>
+              <option value="8">8 compases</option>
+              <option value="16">16 compases</option>
+              <option value="32">32 compases</option>
+            </select>
+            <label class="ck"><input type="checkbox" id="click" />Metrónomo</label>
+          </div>
+        </main>
+
+        <aside id="side">
+          <div>
+            <h2 id="lname"></h2>
+            <p id="ltip"></p>
+            <p id="lcount" class="soft"></p>
+            <button id="skip" class="spaced">Ya me la sé</button>
+            <button id="edit" class="spaced">Crear mi versión</button>
+          </div>
+          <div>
+            <svg
+              id="kit"
+              viewBox="0 0 260 215"
+              role="img"
+              aria-label="La batería vista desde tu asiento"
+            ></svg>
+            <p class="soft">La batería vista desde tu asiento. Se iluminan las piezas de esta lección.</p>
+          </div>
+        </aside>
+      </div>
     </div>
 
     <dialog id="dlg" aria-labelledby="dt">

@@ -1,8 +1,7 @@
 // La barra de controles bajo la pista.
 import { setBarCount, setBpm, setMode } from '../actions.js';
 import { run, startRun, stopRun } from '../game.js';
-import { currentBpm, currentExercise, currentMode, prefs, savePrefs } from '../prefs.js';
-import { isLesson } from '../library.js';
+import { currentBpm, currentLesson, currentMode, prefs, savePrefs } from '../prefs.js';
 import { on } from '../events.js';
 import { $, isDialogOpen } from './dom.js';
 
@@ -12,7 +11,7 @@ function refresh() {
   $('bpm').value = currentBpm();
   $('bpmo').textContent = currentBpm() + ' bpm';
   $('bars').value = prefs.barCount;
-  $('bars').hidden = isLesson(currentExercise()); // las lecciones ya tienen su duración
+  $('bars').hidden = currentLesson().kind === 'path'; // ahí la duración la pone la lección
   $('click').checked = prefs.metronome;
   $('m-play').setAttribute('aria-pressed', currentMode() === 'play');
   $('m-wait').setAttribute('aria-pressed', currentMode() === 'wait');

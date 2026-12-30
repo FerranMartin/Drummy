@@ -1,13 +1,11 @@
 // Las reglas de los caminos. `passed` es { clave de la lección: true }.
 import { accuracyOf, isCleanRun } from './scoring.js';
 
-// Precisión que pide. Las de "paso a paso" también se superan tocándolas con ritmo.
-export const goalOf = (lesson) => lesson.goal ?? 70;
-
 // ¿Se supera la lección con esta partida?
+// Las de "paso a paso" también se superan tocándolas con ritmo.
 export function passesLesson(lesson, result, bpm) {
   if (result.mode === 'wait') return lesson.mode === 'wait' && isCleanRun(result);
-  return result.mode === 'play' && bpm >= lesson.bpm && accuracyOf(result.counts) >= goalOf(lesson);
+  return result.mode === 'play' && bpm >= lesson.bpm && accuracyOf(result.counts) >= lesson.goal;
 }
 
 // La primera está abierta; las demás, cuando se supera la anterior

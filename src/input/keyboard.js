@@ -2,6 +2,7 @@
 import { isCalibrating } from '../audio/calibration.js';
 import { handleHit, run, stopRun } from '../game.js';
 import { prefs } from '../prefs.js';
+import { screen } from '../router.js';
 import { pressMainButton } from '../ui/cards.js';
 import { isDialogOpen } from '../ui/dom.js';
 import { isEditorOpen, isRecording } from '../ui/editor.js';
@@ -18,6 +19,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (isDialogOpen() && !isCalibrating() && !isEditorOpen()) return;
   if (event.target.matches?.('input[type=text]')) return; // escribiendo el nombre de un ritmo
+  if (screen === 'library' && !isDialogOpen()) return; // en la biblioteca no se toca
   if (event.metaKey || event.ctrlKey || event.altKey) return; // atajos del navegador
 
   if (event.code === 'Escape' && run) {
@@ -41,7 +43,7 @@ document.addEventListener('keydown', (event) => {
     event.code === 'Enter' &&
     !isPlaying() &&
     !isDialogOpen() &&
-    !['BUTTON', 'SELECT', 'INPUT'].includes(tag)
+    !['A', 'BUTTON', 'SELECT', 'INPUT'].includes(tag)
   ) {
     event.preventDefault();
     pressMainButton();

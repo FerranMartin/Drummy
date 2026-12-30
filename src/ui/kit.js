@@ -1,7 +1,7 @@
 // El dibujo de la batería vista desde el asiento.
-import { KICK, PIECES, pieceIndex } from '../data/pieces.js';
+import { KICK, PIECES, pieceIndex } from '../core/pieces.js';
 import { handleHit } from '../game.js';
-import { currentExercise } from '../prefs.js';
+import { currentLesson } from '../prefs.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 
@@ -9,7 +9,7 @@ import { $ } from './dom.js';
 const KIT_ORDER = ['bombo', 'crash', 'ride', 'charles', 'caja', 'tom1', 'tom2', 'base'].map(pieceIndex);
 
 function renderKit() {
-  const used = new Set(currentExercise().bars.flatMap((bar) => Object.keys(bar)));
+  const used = new Set(currentLesson().bars.flatMap((bar) => Object.keys(bar)));
   $('kit').innerHTML = KIT_ORDER.map((i) => {
     const piece = PIECES[i];
     const [x, y] = piece.kit;
@@ -47,6 +47,7 @@ function drumShape({ id, color, kit: [x, y, r] }) {
 
 function flashPiece({ piece }) {
   const shape = $('kit').querySelector(`[data-piece="${piece}"]`);
+  if (!shape) return; // aún no se ha abierto ninguna lección
   shape.classList.add('hit');
   setTimeout(() => shape.classList.remove('hit'), 110);
 }
@@ -55,5 +56,5 @@ $('kit').addEventListener('pointerdown', (event) => {
   const shape = event.target.closest('g');
   if (shape) handleHit(Number(shape.dataset.piece), 0.8, event.timeStamp, 'touch');
 });
-on('exercise', renderKit);
+on('lesson', renderKit);
 on('hit', flashPiece);

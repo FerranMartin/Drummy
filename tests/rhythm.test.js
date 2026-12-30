@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-import { EXERCISES } from '../src/data/exercises.js';
 import { change, createHistory, redo, undo } from '../src/core/history.js';
 import {
   MAX_BARS,
@@ -15,7 +14,8 @@ import {
   removeBar,
   setHit,
 } from '../src/core/rhythm.js';
-import { exerciseAfter, parseRhythms } from '../src/library.js';
+import { singles } from '../src/library.js';
+import { parseRhythms } from '../src/rhythms.js';
 
 const withBar = (bar, steps = 16) => ({ steps, bars: [bar] });
 
@@ -59,6 +59,10 @@ describe('semicorcheas y tresillos', () => {
     expect(changeSteps(triplets, 16)).toEqual(pattern);
   });
 
+  test('se conserva la mano de cada golpe', () => {
+    expect(changeSteps(withBar({ caja: 'D...I...D...I...' }), 12).bars[0].caja).toBe('D..I..D..I..');
+  });
+
   test('ningún golpe salta al tiempo siguiente', () => {
     const { bars } = changeSteps(withBar({ caja: '...............x' }), 12);
     expect(bars[0].caja).toBe('...........x');
@@ -85,8 +89,8 @@ describe('deshacer', () => {
 describe('guardar', () => {
   const good = { id: 'mio-1', name: 'Uno', bpm: 80, bars: [{}, { caja: 'x...........' }] };
 
-  test('los ejercicios de la app se pueden copiar', () => {
-    for (const exercise of EXERCISES) expect(isValidRhythm({ ...exercise, id: 'x' })).toBe(true);
+  test('las lecciones de la app se pueden copiar', () => {
+    for (const lesson of singles) expect(isValidRhythm(lesson)).toBe(true);
     expect(patternOf(good).steps).toBe(12);
   });
 
@@ -110,9 +114,4 @@ describe('guardar', () => {
     expect(cleanName('   ')).toBe('Mi ritmo');
     expect(cleanName(' a ')).toBe('a');
   });
-});
-
-test('tras el último ejercicio no hay siguiente', () => {
-  expect(exerciseAfter(EXERCISES[0].name).name).toBe(EXERCISES[1].name);
-  expect(exerciseAfter(EXERCISES.at(-1).name)).toBeNull();
 });

@@ -1,0 +1,196 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #3b0d18;
+  color: #fbf1df;
+  color-scheme: dark;
+  font:
+    16px/1.45 Figtree,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+.big {
+  font-family: 'Passion One', Impact, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #5c1a29;
+  padding: 0 16px;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+/* Un enlace con aspecto de botón */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: #5c1a29;
+  padding: 0 16px;
+  text-decoration: none;
+}
+a.button:hover,
+button:hover,
+select:hover {
+  background: #74243a;
+}
+a.button.go,
+button.go {
+  background: #ff6b3d;
+  color: #27060c;
+  font-weight: 700;
+}
+a.button.go:hover,
+button.go:hover {
+  background: #ff8259;
+}
+button[aria-pressed='true'] {
+  background: #fbf1df;
+  color: #3b0d18;
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 3px solid #f2b640;
+  outline-offset: 2px;
+}
+input[type='range'] {
+  accent-color: #ff6b3d;
+  height: 44px;
+  width: 100%;
+}
+input[type='checkbox'] {
+  accent-color: #ff6b3d;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tempo {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tempo output {
+  flex: none;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  width: 72px;
+  text-align: right;
+}
+.tempo button {
+  padding: 0;
+  width: 44px;
+  flex: none;
+  font-size: 20px;
+}
+.seg {
+  display: flex;
+}
+.seg button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.seg button:last-child {
+  border-radius: 0 10px 10px 0;
+}
+label.ck {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.soft {
+  color: #f0cdbd;
+  font-size: 15px;
+}
+.spaced {
+  margin-top: 12px;
+}
+/* Editor de ritmos */
+[hidden] {
+  display: none !important;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* Caminos */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Cabecera, común a las dos pantallas */
+.app {
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  flex-wrap: wrap;
+}
+header h1 {
+  font-size: 34px;
+  margin-right: auto;
+}
+body[data-screen='library'] #back,
+body[data-screen='lesson'] #create {
+  display: none;
+}
+@media (max-width: 1060px) {
+  header {
+    padding: 10px 16px;
+  }
+}
+@media (max-width: 560px) {
+  header h1 {
+    font-size: 28px;
+    width: 100%;
+  }
+  body[data-screen='lesson'] header h1 {
+    display: none;
+  }
+}

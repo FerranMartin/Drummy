@@ -1,0 +1,112 @@
+/* Pantalla principal */
+body[data-screen='library'] {
+  --margin: max(20px, calc((100% - 1320px) / 2)); /* centra el contenido en pantallas muy anchas */
+}
+body[data-screen='library'] header {
+  padding-inline: var(--margin);
+}
+#library {
+  padding: 16px var(--margin) 56px;
+}
+#library section + section {
+  margin-top: 44px;
+}
+#library h2 {
+  font-size: 34px;
+}
+#l-paths,
+#l-own-list {
+  margin-top: 14px;
+}
+#l-paths {
+  display: grid;
+  gap: 14px;
+}
+.path-card {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 18px;
+  background: #fbf1df;
+  color: #3b0d18;
+}
+.path-card h3 {
+  font:
+    400 40px/1 'Passion One',
+    Impact,
+    sans-serif;
+}
+.path-card > p {
+  text-wrap: pretty;
+  max-width: 60ch;
+}
+.path-card .soft {
+  color: #6d3a45;
+}
+.path-card .row {
+  gap: 8px 14px;
+}
+/* Un tramo por lección */
+.steps {
+  display: flex;
+  gap: 4px;
+}
+.steps i {
+  flex: 1;
+  height: 12px;
+  border-radius: 4px;
+  background: #ead9c0;
+}
+.steps .done {
+  background: #ff6b3d;
+}
+#l-singles h3 {
+  font-size: 17px;
+  margin: 22px 0 8px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  gap: 12px;
+}
+.lesson-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #4a1220;
+  text-decoration: none;
+}
+.lesson-card:hover {
+  background: #5c1a29;
+}
+.lesson-card b,
+.lesson-card svg {
+  grid-column: 1/-1;
+}
+.lesson-card b {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.lesson-card svg {
+  width: 100%;
+  height: 48px;
+}
+.lesson-card .soft:last-child {
+  text-align: right;
+}
+@media (max-width: 560px) {
+  body[data-screen='library'] {
+    --margin: 16px;
+  }
+  #library {
+    padding-block: 8px 40px;
+  }
+  .path-card {
+    padding: 18px;
+  }
+  .path-card h3 {
+    font-size: 32px;
+  }
+}

@@ -2,7 +2,7 @@
 //
 // La profundidad se mide con `depth`: 0 es la línea donde se golpea y 1 el fondo.
 // project(depth) la convierte en altura de pantalla y escala.
-import { LANE_COUNT } from '../data/pieces.js';
+import { LANE_COUNT } from '../core/pieces.js';
 
 export const layout = {
   width: 0,

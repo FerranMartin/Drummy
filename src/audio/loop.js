@@ -1,6 +1,6 @@
 // Toca un patrón en bucle mientras se edita o se graba encima.
 // Los cambios se oyen en cuanto el bucle vuelve a pasar por ahí.
-import { PIECES } from '../data/pieces.js';
+import { PIECES } from '../core/pieces.js';
 import { nearestStep } from '../core/record.js';
 import { hasHit } from '../core/rhythm.js';
 import { prefs } from '../prefs.js';

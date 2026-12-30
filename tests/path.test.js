@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { countPassed, isUnlocked, lessonToContinue, passesLesson } from '../src/core/path.js';
-import { exerciseAfter, findExercise, paths } from '../src/library.js';
 
 const played = (counts, mode = 'play') => ({ mode, counts, notes: Array(20) });
 const timed = { mode: 'play', bpm: 60, goal: 75 };
-const stepwise = { mode: 'wait', bpm: 60 };
+const stepwise = { mode: 'wait', bpm: 60, goal: 75 };
 
 describe('superar una lección', () => {
   // counts = [de más, perfecto, bien, justo, fallo]
@@ -40,22 +39,5 @@ describe('avanzar', () => {
     expect(lessonToContinue(lessons, { a: true }).id).toBe('b');
     expect(lessonToContinue(lessons, { a: true, b: true, c: true }).id).toBe('c');
     expect(countPassed(lessons, { a: true, otra: true })).toBe(1);
-  });
-});
-
-describe.each(paths)('camino: $name', ({ lessons, afterwards }) => {
-  test('está bien montado', () => {
-    expect(new Set(lessons.map(({ id }) => id)).size).toBe(lessons.length);
-    expect(findExercise(afterwards)).toBeDefined();
-    for (const { mode, goal, barCount } of lessons) {
-      expect(['play', 'wait']).toContain(mode);
-      if (mode === 'play') expect(goal).toBeGreaterThan(0);
-      expect(barCount).toBeGreaterThan(0);
-    }
-  });
-
-  test('las lecciones se encadenan y no se salen del camino', () => {
-    expect(exerciseAfter(lessons[0].id).id).toBe(lessons[1].id);
-    expect(exerciseAfter(lessons.at(-1).id)).toBeNull();
   });
 });

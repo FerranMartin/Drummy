@@ -1,5 +1,5 @@
 // Qué tecla y qué notas MIDI corresponden a cada pieza.
-import { PIECES } from '../data/pieces.js';
+import { PIECES } from './pieces.js';
 
 export const defaultKeys = () => PIECES.map((piece) => [...piece.key]);
 export const defaultMidi = () => PIECES.map((piece) => [...piece.midi]);

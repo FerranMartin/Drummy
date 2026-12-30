@@ -1,14 +1,16 @@
 // El editor de ritmos.
-import { selectExercise } from '../actions.js';
 import { ensureAudio } from '../audio/engine.js';
 import { isLooping, loopPosition, placeHit, startLoop, stopLoop } from '../audio/loop.js';
 import { playPiece } from '../audio/sounds.js';
 import { change, createHistory, redo, undo } from '../core/history.js';
+import { SIXTEENTHS, TRIPLETS } from '../core/pattern.js';
 import * as rhythm from '../core/rhythm.js';
-import { PIECES, pieceIndex } from '../data/pieces.js';
-import { deleteRhythm, isCustom, saveRhythm } from '../library.js';
+import { PIECES, pieceIndex } from '../core/pieces.js';
+import { findLesson } from '../library.js';
+import { deleteRhythm, saveRhythm } from '../rhythms.js';
+import { openLesson, openLibrary } from '../router.js';
 import { handleHit, stopRun } from '../game.js';
-import { MAX_BPM, MIN_BPM, currentBpm, currentExercise, forgetProgress, prefs, savePrefs } from '../prefs.js';
+import { MAX_BPM, MIN_BPM, currentBpm, currentLesson, forgetProgress, prefs, savePrefs } from '../prefs.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 import { createGrid } from './editorGrid.js';
@@ -58,8 +60,8 @@ function render() {
   $('e-remove').disabled = bars.length === 1;
   $('e-undo').disabled = !history.past.length;
   $('e-redo').disabled = !history.future.length;
-  $('e-16').setAttribute('aria-pressed', steps === rhythm.SIXTEENTHS);
-  $('e-12').setAttribute('aria-pressed', steps === rhythm.TRIPLETS);
+  $('e-16').setAttribute('aria-pressed', steps === SIXTEENTHS);
+  $('e-12').setAttribute('aria-pressed', steps === TRIPLETS);
   $('e-bpm').value = bpm;
   $('e-bpmo').textContent = bpm + ' bpm';
   $('e-click').checked = prefs.metronome;
@@ -98,13 +100,13 @@ const openNew = () => open({ id: null, name: '', bpm: 80, startPattern: rhythm.e
 
 // Un ritmo propio se edita; de uno de la app se hace una copia
 function openCurrent() {
-  const exercise = currentExercise();
-  const custom = isCustom(exercise);
+  const lesson = currentLesson();
+  const own = lesson.kind === 'own';
   open({
-    id: custom ? exercise.id : null,
-    name: custom ? exercise.name : `${exercise.name} (mi versión)`.slice(0, rhythm.MAX_NAME),
+    id: own ? lesson.id : null,
+    name: own ? lesson.name : `${lesson.name} (mi versión)`.slice(0, rhythm.MAX_NAME),
     bpm: currentBpm(),
-    startPattern: rhythm.patternOf(exercise),
+    startPattern: rhythm.patternOf(lesson),
   });
 }
 
@@ -118,7 +120,7 @@ function save() {
     showFooter('main', 'Pon al menos un golpe antes de guardar.');
     return;
   }
-  const previous = editingId && currentExercise();
+  const previous = findLesson(editingId);
   const saved = {
     id: editingId ?? `mio-${Date.now().toString(36)}`,
     name: rhythm.cleanName($('e-name').value),
@@ -133,7 +135,7 @@ function save() {
   const samePattern = previous && JSON.stringify(previous.bars) === JSON.stringify(saved.bars);
   forgetProgress(saved.id, { keepBest: samePattern });
   $('editor').close();
-  selectExercise(saved.id);
+  openLesson(saved.id);
 }
 
 function remove() {
@@ -143,7 +145,7 @@ function remove() {
   }
   forgetProgress(editingId);
   $('editor').close();
-  selectExercise(prefs.exercise); // ya no existe: vuelve al ejercicio por defecto
+  openLibrary();
 }
 
 /* ---------- Botones ---------- */
@@ -180,8 +182,8 @@ function setBpm(value) {
   render();
 }
 
-$('e-16').onclick = () => edit(rhythm.changeSteps(pattern(), rhythm.SIXTEENTHS));
-$('e-12').onclick = () => edit(rhythm.changeSteps(pattern(), rhythm.TRIPLETS));
+$('e-16').onclick = () => edit(rhythm.changeSteps(pattern(), SIXTEENTHS));
+$('e-12').onclick = () => edit(rhythm.changeSteps(pattern(), TRIPLETS));
 
 $('e-bars').onclick = (event) => {
   const tab = event.target.closest('[data-bar]');
@@ -281,8 +283,3 @@ export function updateEditor(now) {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && isLooping()) stopPlayback();
 });
-
-on(
-  'exercise',
-  () => ($('edit').textContent = isCustom(currentExercise()) ? 'Editar ritmo' : 'Crear mi versión'),
-);

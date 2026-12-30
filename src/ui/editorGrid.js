@@ -1,11 +1,9 @@
 // La rejilla del editor: una fila por pieza y una columna por paso.
-import { PIECES, pieceIndex } from '../data/pieces.js';
-import { TRIPLETS, hasHit } from '../core/rhythm.js';
+import { handOf, TRIPLETS } from '../core/pattern.js';
+import { PIECES, SCORE_ORDER, pieceIndex } from '../core/pieces.js';
+import { hasHit } from '../core/rhythm.js';
 
-// Platos arriba y bombo abajo, como en una partitura
-const ROWS = ['crash', 'ride', 'charles', 'tom1', 'tom2', 'caja', 'base', 'bombo'].map(
-  (id) => PIECES[pieceIndex(id)],
-);
+const ROWS = SCORE_ORDER.map((id) => PIECES[pieceIndex(id)]);
 const COUNTS = { 16: ['', 'e', 'y', 'a'], 12: ['', 'y', 'a'] };
 
 // onPaint(id, step, on, sameStroke): se ha pintado o borrado una casilla
@@ -101,7 +99,9 @@ export function createGrid(container, { onPaint, onPiece }) {
         build();
       }
       for (const cell of container.querySelectorAll('.cell')) {
-        cell.setAttribute('aria-pressed', hasHit(bar, ROWS[cell.dataset.row].id, cell.dataset.step));
+        const { id } = ROWS[cell.dataset.row];
+        cell.setAttribute('aria-pressed', hasHit(bar, id, cell.dataset.step));
+        cell.textContent = handOf(bar[id]?.[cell.dataset.step]) ?? '';
       }
     },
     // Marca la columna que está sonando (-1: ninguna)

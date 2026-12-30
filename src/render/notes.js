@@ -1,5 +1,5 @@
 // Las notas que bajan por la pista.
-import { KICK, PIECES } from '../data/pieces.js';
+import { KICK, PIECES } from '../core/pieces.js';
 import { MISS } from '../core/scoring.js';
 import { wasPlayed } from '../core/run.js';
 import { clamp01, laneX, layout, project, trackX } from './layout.js';

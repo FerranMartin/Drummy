@@ -3,26 +3,24 @@
 //
 // Un patrón es { steps, bars }:
 //   steps  pasos por compás: 16 (semicorcheas) o 12 (tresillos)
-//   bars   compases, con el mismo formato que en data/exercises.js
-import { PIECES } from '../data/pieces.js';
+//   bars   compases, en el formato de pattern.js, sin espacios
+import { SIXTEENTHS, TRIPLETS, isHit, mapRows, stepsOf } from './pattern.js';
+import { PIECES } from './pieces.js';
 
 export const MAX_BARS = 8;
 export const MAX_NAME = 40;
-export const SIXTEENTHS = 16;
-export const TRIPLETS = 12;
 
 const PIECE_IDS = PIECES.map((piece) => piece.id);
 
 export const emptyPattern = () => ({ steps: SIXTEENTHS, bars: [{}] });
 
-// Copia el patrón de un ejercicio para editarlo
-export const patternOf = ({ bars }) => ({
-  steps: Object.values(bars.find((bar) => Object.keys(bar).length) ?? {})[0]?.length ?? SIXTEENTHS,
-  bars: bars.map((bar) => ({ ...bar })),
-});
+// Copia el patrón de una lección para editarlo
+export const patternOf = ({ bars }) => ({ steps: stepsOf(bars), bars: bars.map((bar) => ({ ...bar })) });
 
-export const hasHit = (bar, id, step) => bar[id]?.[step] === 'x';
-export const isEmpty = ({ bars }) => !bars.some((bar) => Object.values(bar).some((row) => row.includes('x')));
+const sounds = (row) => [...row].some(isHit);
+
+export const hasHit = (bar, id, step) => isHit(bar[id]?.[step]);
+export const isEmpty = ({ bars }) => !bars.some((bar) => Object.values(bar).some(sounds));
 
 function replaceBar(pattern, index, bar) {
   return { ...pattern, bars: pattern.bars.map((old, i) => (i === index ? bar : old)) };
@@ -44,17 +42,14 @@ export function changeSteps(pattern, steps) {
   const convert = (row) => {
     const converted = Array(steps).fill('.');
     [...row].forEach((mark, i) => {
-      if (mark !== 'x') return;
+      if (!isHit(mark)) return;
       const beat = Math.floor(i / oldPerBeat);
       const inside = Math.round(((i % oldPerBeat) / oldPerBeat) * newPerBeat);
-      converted[beat * newPerBeat + Math.min(inside, newPerBeat - 1)] = 'x'; // sin saltar al tiempo siguiente
+      converted[beat * newPerBeat + Math.min(inside, newPerBeat - 1)] = mark; // sin saltar al tiempo siguiente
     });
     return converted.join('');
   };
-  const bars = pattern.bars.map((bar) =>
-    Object.fromEntries(Object.entries(bar).map(([id, row]) => [id, convert(row)])),
-  );
-  return { steps, bars };
+  return { steps, bars: pattern.bars.map((bar) => mapRows(bar, convert)) };
 }
 
 // Inserta un compás detrás de `index`: vacío o copia de ese mismo
@@ -74,7 +69,7 @@ export const clearBar = (pattern, index) => replaceBar(pattern, index, {});
 
 // Quita las filas que se quedaron sin golpes, para guardar solo lo que suena
 export const compactBars = (bars) =>
-  bars.map((bar) => Object.fromEntries(Object.entries(bar).filter(([, row]) => row.includes('x'))));
+  bars.map((bar) => Object.fromEntries(Object.entries(bar).filter(([, row]) => sounds(row))));
 
 export const cleanName = (name) => name.trim().slice(0, MAX_NAME) || 'Mi ritmo';
 
@@ -84,8 +79,11 @@ export function isValidRhythm(rhythm) {
   if (typeof id !== 'string' || typeof name !== 'string' || !Number.isFinite(bpm)) return false;
   if (!Array.isArray(bars) || bars.length < 1 || bars.length > MAX_BARS) return false;
   if (!bars.every((bar) => bar && typeof bar === 'object')) return false;
-  const { steps } = patternOf(rhythm);
+  const steps = stepsOf(bars);
   const validRow = ([piece, row]) =>
-    PIECE_IDS.includes(piece) && /^[x.]+$/.test(row) && row.length === steps && [12, 16].includes(steps);
+    PIECE_IDS.includes(piece) &&
+    /^[xDI.]+$/.test(row) &&
+    row.length === steps &&
+    [SIXTEENTHS, TRIPLETS].includes(steps);
   return bars.every((bar) => Object.entries(bar).every(validRow)) && !isEmpty(rhythm);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { pieceIndex } from '../src/data/pieces.js';
+import { pieceIndex } from '../src/core/pieces.js';
 import { buildNotes, groupChords } from '../src/core/notes.js';
 import { advanceSteps, collectMisses, createRun, hitInTime, hitStep, isOver } from '../src/core/run.js';
 import { EXTRA, FAIR, GOOD, MISS, PERFECT } from '../src/core/scoring.js';

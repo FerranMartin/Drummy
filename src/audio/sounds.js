@@ -1,5 +1,5 @@
 // La batería y el metrónomo se sintetizan aquí: no hay archivos de audio.
-import { PIECES } from '../data/pieces.js';
+import { PIECES } from '../core/pieces.js';
 import { audioCtx, audioOut } from './engine.js';
 
 let noiseBuffer = null;

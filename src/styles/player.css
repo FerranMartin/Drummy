@@ -1,0 +1,200 @@
+/* Pantalla para tocar una lección. En pantallas anchas ocupa justo la ventana. */
+body[data-screen='lesson'] .app {
+  height: 100%;
+  min-height: 640px;
+}
+#player {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 290px;
+  padding-left: 20px;
+}
+#player.in-path {
+  grid-template-columns: 270px minmax(0, 1fr) 290px;
+  padding-left: 0;
+}
+#player main {
+  display: flex;
+  flex-direction: column;
+}
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  overflow: hidden;
+  background: #1d060c;
+  border-radius: 16px 16px 0 0;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#hud {
+  position: absolute;
+  inset: 14px 18px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+#hud p {
+  font-size: 14px;
+  color: #f0cdbd;
+}
+#hud .big {
+  font-size: 38px;
+  color: #fbf1df;
+  font-variant-numeric: tabular-nums;
+}
+#hud div:last-child {
+  text-align: right;
+}
+#over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+#over[hidden] {
+  display: none;
+}
+.card {
+  background: #fbf1df;
+  color: #3b0d18;
+  border-radius: 18px;
+  padding: 22px 24px;
+  width: min(440px, 100%);
+  box-shadow: 0 12px 0 #0006;
+}
+.card h2 {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+.card .big {
+  font-size: 84px;
+  color: #c23a14;
+}
+.card button:not(.go) {
+  background: #ead9c0;
+  color: #3b0d18;
+}
+.card button:not(.go):hover {
+  background: #dcc7a8;
+}
+.card .row {
+  margin-top: 16px;
+}
+.card dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0 12px;
+  text-align: center;
+}
+.card dt {
+  font-size: 13px;
+}
+.card dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.card dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+#bar {
+  background: #4a1220;
+  padding: 10px 16px;
+  gap: 10px 14px;
+}
+#side {
+  padding: 4px 20px 20px 16px;
+  overflow-y: auto;
+}
+#side h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+#side svg {
+  width: 100%;
+  display: block;
+  margin: 12px 0;
+  touch-action: manipulation;
+}
+#side svg g {
+  cursor: pointer;
+}
+#side svg text {
+  font:
+    600 13px Figtree,
+    sans-serif;
+  fill: #27060c;
+  text-anchor: middle;
+  pointer-events: none;
+}
+#side svg .light {
+  fill: #fbf1df;
+}
+#side svg .hit {
+  filter: brightness(1.35);
+}
+#side svg .off {
+  opacity: 0.38;
+}
+#side p + p {
+  margin-top: 8px;
+}
+.intro {
+  width: min(360px, 100%);
+}
+#side button {
+  display: block;
+}
+.goal {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+@media (max-width: 1060px) {
+  body[data-screen='lesson'] .app {
+    height: auto;
+    min-height: 0;
+  }
+  #player,
+  #player.in-path {
+    display: block;
+    padding: 0;
+  }
+  #stage {
+    height: min(66vh, 620px);
+    flex: none;
+    border-radius: 0;
+  }
+  #side {
+    padding: 20px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 20px;
+  }
+}
+@media (max-width: 560px) {
+  #side {
+    display: block;
+  }
+  .card {
+    padding: 16px;
+  }
+  .card .big {
+    font-size: 60px;
+  }
+  .card h2 {
+    font-size: 30px;
+  }
+}
