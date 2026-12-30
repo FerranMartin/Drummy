@@ -31,6 +31,9 @@ export function accuracyOf(counts) {
   return Math.round((100 * points) / (judged + counts[EXTRA] * EXTRA_PENALTY));
 }
 
+// "Paso a paso": ¿ha salido con pocas equivocaciones?
+export const isCleanRun = ({ counts, notes }) => counts[EXTRA] <= notes.length * 0.15;
+
 // best = [precisión, bpm]. A igual precisión gana el tempo más rápido.
 export function isNewBest(best, accuracy, bpm) {
   return !best || accuracy > best[0] || (accuracy === best[0] && bpm > best[1]);

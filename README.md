@@ -25,24 +25,30 @@ Abre en Chrome la dirección que aparece (normalmente `http://localhost:5173`). 
 
 ```
 src/
-  data/      Piezas de la batería y ejercicios
-  core/      Reglas del juego: notas, puntuación, teclas y edición de ritmos. Sin pantalla ni sonido
+  data/      Piezas de la batería, ejercicios y caminos
+  core/      Reglas del juego: notas, puntuación, teclas, caminos y edición de ritmos. Sin pantalla ni sonido
   audio/     Reloj de audio, sonidos y calibración
   input/     Teclado y batería USB
   render/    Dibujo de la pista en el canvas
   ui/        Lista de ejercicios, controles, tarjetas, ajustes y editor de ritmos
   game.js    Dirige la partida: une reglas y audio
   events.js  Avisos de la partida a la interfaz
-  library.js Ejercicios de la app y ritmos propios
+  library.js Ejercicios, lecciones y ritmos propios
   prefs.js   Lo que se guarda en el navegador
 tests/       Tests de data/, core/, library.js y prefs.js
 ```
 
 Todos los golpes, vengan de donde vengan, pasan por `handleHit` en `src/game.js`.
 
+## Caminos
+
+Un camino es una serie de lecciones encadenadas: al superar una se abre la siguiente. Están en `src/data/paths.js`, con el mismo formato que los ejercicios más un objetivo (precisión y tempo). Para añadir un camino, copia uno y cambia sus lecciones; aparece solo en la pestaña «Camino». No cambies los `id` de las lecciones publicadas: con ellos se guarda el progreso.
+
 ## Crear ritmos
 
-El botón «Crear ritmo» abre un editor con una casilla por golpe. «Crear mi versión» abre una copia del ejercicio elegido. Tus ritmos se guardan en el navegador (`localStorage`), así que no pasan a otro navegador ni a otro ordenador.
+El botón «Crear ritmo» abre un editor con una casilla por golpe. «Crear mi versión» abre una copia del ejercicio elegido. «Grabar» funciona como un pedal de loop: da cuatro clics de entrada y escribe en la casilla más cercana cada golpe que toques, vuelta tras vuelta.
+
+Tus ritmos se guardan en el navegador (`localStorage`), así que no pasan a otro navegador ni a otro ordenador.
 
 ## Añadir un ejercicio a la app
 

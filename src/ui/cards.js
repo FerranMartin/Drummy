@@ -8,12 +8,14 @@ import {
   PERFECT,
   accuracyOf,
   averageErrorMs,
+  isCleanRun,
   weakestPiece,
 } from '../core/scoring.js';
+import { goalOf } from '../core/path.js';
 import { selectExercise, setBpm, setMode } from '../actions.js';
 import { startRun } from '../game.js';
-import { exerciseAfter, keyOf } from '../library.js';
-import { MAX_BPM, MIN_BPM, currentBpm, currentExercise, prefs } from '../prefs.js';
+import { exerciseAfter, isLesson, keyOf, pathOf } from '../library.js';
+import { MAX_BPM, MIN_BPM, currentBpm, currentExercise, currentMode, prefs } from '../prefs.js';
 import { on } from '../events.js';
 import { $, escapeHtml } from './dom.js';
 
@@ -21,19 +23,35 @@ const BPM_STEP = 10;
 
 function showIntro() {
   const explanation =
-    prefs.mode === 'wait' ? 'Las notas esperan a que aciertes.' : 'Cuatro clics de entrada y a tocar.';
+    currentMode() === 'wait' ? 'Las notas esperan a que aciertes.' : 'Cuatro clics de entrada y a tocar.';
+  const exercise = currentExercise();
   $('over').innerHTML = `
     <div class="card intro">
-      <h2>${escapeHtml(currentExercise().name)}</h2>
+      ${isLesson(exercise) ? `<p>${lessonPosition(exercise)}</p>` : ''}
+      <h2>${escapeHtml(exercise.name)}</h2>
       <p>${explanation} Pulsa cada tecla cuando su nota llegue a la línea.</p>
+      ${isLesson(exercise) ? `<p class="goal">${goalText(exercise)}</p>` : ''}
       <div class="row">
         <button id="o-go" class="go">Empezar</button>
         <button id="o-demo">Escuchar antes</button>
       </div>
     </div>`;
   $('over').hidden = false;
-  $('o-go').onclick = () => startRun(prefs.mode);
+  $('o-go').onclick = () => startRun(currentMode());
   $('o-demo').onclick = () => startRun('demo');
+}
+
+function lessonPosition(lesson) {
+  const { lessons } = pathOf(lesson);
+  return `Lección ${lessons.indexOf(lesson) + 1} de ${lessons.length}`;
+}
+
+function goalText(lesson) {
+  if (lesson.mode === 'wait') return 'Objetivo: tocarla entera casi sin errores.';
+  const goal = `Objetivo: ${goalOf(lesson)} % a ${lesson.bpm} bpm.`;
+  if (currentMode() === 'wait') return `${goal} Ahora estás practicando paso a paso.`;
+  if (currentBpm() < lesson.bpm) return `${goal} Ahora estás practicando a ${currentBpm()}.`;
+  return goal;
 }
 
 // Pulsa el botón destacado de la tarjeta (Empezar, Repetir...)
@@ -43,7 +61,7 @@ export const pressMainButton = () => $('over').querySelector('.go')?.click();
 
 function replayAt(bpm) {
   setBpm(bpm);
-  startRun(prefs.mode);
+  startRun(currentMode());
 }
 
 function switchTo(mode) {
@@ -53,7 +71,7 @@ function switchTo(mode) {
 
 // Lo que se puede hacer al terminar
 const ACTIONS = {
-  again: { label: () => 'Repetir', run: () => startRun(prefs.mode) },
+  again: { label: () => 'Repetir', run: () => startRun(currentMode()) },
   faster: {
     label: () => `Subir a ${currentBpm() + BPM_STEP}`,
     run: () => replayAt(currentBpm() + BPM_STEP),
@@ -64,11 +82,24 @@ const ACTIONS = {
   },
   next: { label: () => 'Siguiente', run: () => selectExercise(keyOf(exerciseAfter(prefs.exercise))) },
   withBeat: { label: () => 'Con ritmo', run: () => switchTo('play') },
+  nextLesson: {
+    label: () => 'Siguiente lección',
+    run: () => selectExercise(keyOf(exerciseAfter(prefs.exercise))),
+  },
+  lessonTempo: {
+    label: () => `Subir a ${currentExercise().bpm}`,
+    run: () => replayAt(currentExercise().bpm),
+  },
+  afterPath: {
+    label: () => `Seguir con ${pathOf(currentExercise()).afterwards}`,
+    run: () => selectExercise(pathOf(currentExercise()).afterwards),
+  },
   stepwise: { label: () => 'Paso a paso', run: () => switchTo('wait') },
 };
 
 function showResults(result) {
   const summary = result.mode === 'wait' ? summarizeSteps(result) : summarizeTiming(result);
+  if (isLesson(currentExercise())) Object.assign(summary, summarizeLesson(result, summary));
   // El primer botón es el destacado
   const buttons = summary.actions.map(
     (id, i) => `<button id="r-${id}"${i === 0 ? ' class="go"' : ''}>${ACTIONS[id].label()}</button>`,
@@ -87,13 +118,45 @@ function showResults(result) {
 
 function summarizeSteps(result) {
   const errors = result.counts[EXTRA];
-  const tooMany = errors > result.notes.length * 0.15;
+  const tooMany = !isCleanRun(result);
   return {
     title: 'Ya te sabes el orden',
     score: errors === 0 ? 'Limpio' : errors === 1 ? '1 error' : `${errors} errores`,
     message: tooMany ? 'Dale otra vuelta hasta que salga sin errores.' : 'Ahora pruébalo con ritmo.',
     actions: tooMany ? ['again', 'withBeat'] : ['withBeat', 'again'],
   };
+}
+
+// En un camino manda el objetivo de la lección: cambia el título, el mensaje y los botones
+function summarizeLesson(result, { message }) {
+  const lesson = currentExercise();
+  if (result.passedLesson) {
+    if (exerciseAfter(prefs.exercise)) {
+      return { title: 'Lección superada', message, actions: ['nextLesson', 'again'] };
+    }
+    const { name } = pathOf(lesson);
+    return {
+      title: 'Camino completado',
+      message: `Has terminado “${name}”. ${message}`,
+      actions: ['afterPath', 'again'],
+    };
+  }
+
+  if (result.mode === 'wait') {
+    // Practicar paso a paso una lección que se supera con ritmo no la supera
+    return lesson.mode === 'wait' ? { actions: ['again'] } : {};
+  }
+  const reached = accuracyOf(result.counts) >= goalOf(lesson);
+  if (reached) {
+    return {
+      title: 'Ya casi',
+      message: `A este tempo te sale. Para superarla, tócala a ${lesson.bpm} bpm.`,
+      actions: ['lessonTempo', 'again'],
+    };
+  }
+  const actions =
+    currentBpm() - BPM_STEP >= MIN_BPM ? ['again', 'slower', 'stepwise'] : ['again', 'stepwise'];
+  return { message: `Para superarla necesitas un ${goalOf(lesson)} %. ${message}`, actions };
 }
 
 function summarizeTiming(result) {

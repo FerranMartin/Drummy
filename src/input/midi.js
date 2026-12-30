@@ -4,6 +4,7 @@ import { parseHit } from '../core/mapping.js';
 import { handleHit } from '../game.js';
 import { prefs } from '../prefs.js';
 import { $, isDialogOpen } from '../ui/dom.js';
+import { isEditorOpen } from '../ui/editor.js';
 import { isLearning, learnNote } from '../ui/settings.js';
 
 let access = null;
@@ -17,7 +18,7 @@ function handleMessage(event) {
     learnNote(hit.note);
     return;
   }
-  if (isDialogOpen() && !isCalibrating()) return;
+  if (isDialogOpen() && !isCalibrating() && !isEditorOpen()) return;
 
   const piece = prefs.midi.findIndex((notes) => notes.includes(hit.note));
   if (piece >= 0) handleHit(piece, hit.velocity, event.timeStamp || performance.now(), 'midi');

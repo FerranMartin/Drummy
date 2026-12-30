@@ -25,7 +25,13 @@
       </header>
 
       <!-- La lista de ejercicios la rellena src/ui/lessons.js -->
-      <nav id="lessons" aria-label="Ejercicios"></nav>
+      <nav id="lessons" aria-label="Lecciones">
+        <div class="seg" role="group" aria-label="Qué practicar">
+          <button id="v-path">Camino</button>
+          <button id="v-free">Ejercicios</button>
+        </div>
+        <div id="list"></div>
+      </nav>
 
       <main>
         <div id="stage">
@@ -72,6 +78,7 @@
           <h2 id="lname"></h2>
           <p id="ltip"></p>
           <p id="lcount" class="soft"></p>
+          <button id="skip" class="spaced">Ya me la sé</button>
           <button id="edit" class="spaced">Crear mi versión</button>
         </div>
         <div>
@@ -127,6 +134,7 @@
       </div>
       <div class="row spaced">
         <button id="e-play" class="go">Escuchar</button>
+        <button id="e-record">Grabar</button>
         <label class="ck"><input type="checkbox" id="e-click" />Metrónomo</label>
         <div class="seg" role="group" aria-label="División del tiempo">
           <button id="e-16">Semicorcheas</button>

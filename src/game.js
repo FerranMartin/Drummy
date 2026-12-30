@@ -2,11 +2,13 @@
 import { PIECES } from './data/pieces.js';
 import { BEATS_PER_BAR } from './core/notes.js';
 import { EXTRA, FAIR, GOOD, MISS, PERFECT, accuracyOf, isNewBest } from './core/scoring.js';
+import { passesLesson } from './core/path.js';
 import * as rules from './core/run.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './audio/engine.js';
 import { playClick, playPiece } from './audio/sounds.js';
 import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
 import { currentBarCount, currentBpm, currentExercise, prefs, savePrefs } from './prefs.js';
+import { isLesson } from './library.js';
 import { emit } from './events.js';
 
 export let run = null; // partida en marcha, o null
@@ -73,7 +75,17 @@ function finishRun() {
   run = null;
   idleView = result;
   if (result.mode === 'play') saveBest(accuracyOf(result.counts));
+  if (isLesson(currentExercise())) checkLesson(result);
   emit('finish', result);
+}
+
+// Anota en el resultado si se ha superado la lección, para que lo cuente la tarjeta
+function checkLesson(result) {
+  result.passedLesson = passesLesson(currentExercise(), result, currentBpm());
+  if (!result.passedLesson) return;
+  prefs.passed[prefs.exercise] = true;
+  savePrefs();
+  emit('best');
 }
 
 function saveBest(accuracy) {
@@ -115,7 +127,7 @@ export function handleHit(piece, velocity, stamp, source) {
     playPiece(piece, 0, 0.25 + 0.75 * velocity);
   }
   effects.lastHitAt[piece] = performance.now();
-  emit('hit', piece);
+  emit('hit', { piece, stamp });
 
   if (isCalibrating()) {
     recordCalibrationHit(stamp);

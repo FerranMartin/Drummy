@@ -35,7 +35,7 @@ test('mensajes MIDI', () => {
 
 test('las preferencias rotas o antiguas no rompen la app', () => {
   expect(restorePrefs(null).barCount).toBe(8);
-  expect(restorePrefs('{mal').exercise).toBe('Primer ritmo');
+  expect(restorePrefs('{mal').exercise).toBe('desde-cero/pulso'); // quien empieza, por el camino
   const old = restorePrefs('{"exercise":"Ya no existe","keys":[],"barCount":16}');
   expect(old).toMatchObject({ exercise: 'Primer ritmo', barCount: 16, keys: defaultKeys() });
 });

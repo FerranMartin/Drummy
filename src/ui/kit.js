@@ -45,7 +45,7 @@ function drumShape({ id, color, kit: [x, y, r] }) {
     <circle cx="${x}" cy="${y}" r="${r - 5}" fill="#fbf1df"/>`;
 }
 
-function flashPiece(piece) {
+function flashPiece({ piece }) {
   const shape = $('kit').querySelector(`[data-piece="${piece}"]`);
   shape.classList.add('hit');
   setTimeout(() => shape.classList.remove('hit'), 110);

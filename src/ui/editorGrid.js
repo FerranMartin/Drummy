@@ -9,8 +9,8 @@ const ROWS = ['crash', 'ride', 'charles', 'tom1', 'tom2', 'caja', 'base', 'bombo
 const COUNTS = { 16: ['', 'e', 'y', 'a'], 12: ['', 'y', 'a'] };
 
 // onPaint(id, step, on, sameStroke): se ha pintado o borrado una casilla
-// onPreview(id): se ha pulsado el nombre de una pieza
-export function createGrid(container, { onPaint, onPreview }) {
+// onPiece(piece, stamp): se ha tocado el nombre de una pieza
+export function createGrid(container, { onPaint, onPiece }) {
   let steps = 0;
   let focused = { row: 0, step: 0 }; // la única casilla a la que se llega con Tab
   let stroke = null; // { on } mientras se arrastra el ratón
@@ -61,6 +61,8 @@ export function createGrid(container, { onPaint, onPreview }) {
   // Con ratón se puede arrastrar para pintar varias casillas. Con el dedo no,
   // porque arrastrar sirve para desplazar la rejilla: ahí basta el clic.
   container.addEventListener('pointerdown', (event) => {
+    const name = event.target.closest('.piece');
+    if (name) onPiece(pieceIndex(name.dataset.piece), event.timeStamp);
     const cell = event.target.closest('.cell');
     if (!cell || event.pointerType === 'touch' || event.button !== 0) return;
     stroke = { on: !isOn(cell) };
@@ -74,7 +76,8 @@ export function createGrid(container, { onPaint, onPreview }) {
 
   container.addEventListener('click', (event) => {
     const name = event.target.closest('.piece');
-    if (name) onPreview(name.dataset.piece);
+    const byKeyboard = event.detail === 0; // con el ratón ya ha sonado en pointerdown
+    if (name && byKeyboard) onPiece(pieceIndex(name.dataset.piece), event.timeStamp);
     const cell = event.target.closest('.cell');
     if (!cell) return;
     moveFocus(Number(cell.dataset.row), Number(cell.dataset.step));

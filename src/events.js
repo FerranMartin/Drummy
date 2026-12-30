@@ -4,11 +4,11 @@
 //   idle      no se está tocando (al abrir, al parar o al cambiar un ajuste)
 //   start     empieza una partida
 //   progress  un fotograma de la partida
-//   hit       (pieza) alguien ha golpeado una pieza
+//   hit       ({ piece, stamp }) alguien ha golpeado una pieza
 //   score     ha cambiado la puntuación
 //   finish    (resultado) la partida ha terminado
 //   exercise  se ha elegido otro ejercicio
-//   best      hay un nuevo récord guardado
+//   best      hay un nuevo récord o una lección superada
 const listeners = new Map();
 
 export function on(name, listener) {

@@ -1,7 +1,8 @@
 // La barra de controles bajo la pista.
 import { setBarCount, setBpm, setMode } from '../actions.js';
 import { run, startRun, stopRun } from '../game.js';
-import { currentBpm, prefs, savePrefs } from '../prefs.js';
+import { currentBpm, currentExercise, currentMode, prefs, savePrefs } from '../prefs.js';
+import { isLesson } from '../library.js';
 import { on } from '../events.js';
 import { $, isDialogOpen } from './dom.js';
 
@@ -11,12 +12,13 @@ function refresh() {
   $('bpm').value = currentBpm();
   $('bpmo').textContent = currentBpm() + ' bpm';
   $('bars').value = prefs.barCount;
+  $('bars').hidden = isLesson(currentExercise()); // las lecciones ya tienen su duración
   $('click').checked = prefs.metronome;
-  $('m-play').setAttribute('aria-pressed', prefs.mode === 'play');
-  $('m-wait').setAttribute('aria-pressed', prefs.mode === 'wait');
+  $('m-play').setAttribute('aria-pressed', currentMode() === 'play');
+  $('m-wait').setAttribute('aria-pressed', currentMode() === 'wait');
 }
 
-$('play').onclick = () => (run ? stopRun() : startRun(prefs.mode));
+$('play').onclick = () => (run ? stopRun() : startRun(currentMode()));
 $('demo').onclick = () => startRun('demo');
 $('bpm').oninput = (event) => setBpm(Number(event.target.value));
 $('slower').onclick = () => setBpm(currentBpm() - 5);

@@ -1,13 +1,13 @@
 // El editor de ritmos.
 import { selectExercise } from '../actions.js';
 import { ensureAudio } from '../audio/engine.js';
-import { isLooping, loopPosition, startLoop, stopLoop } from '../audio/loop.js';
+import { isLooping, loopPosition, placeHit, startLoop, stopLoop } from '../audio/loop.js';
 import { playPiece } from '../audio/sounds.js';
 import { change, createHistory, redo, undo } from '../core/history.js';
 import * as rhythm from '../core/rhythm.js';
-import { pieceIndex } from '../data/pieces.js';
+import { PIECES, pieceIndex } from '../data/pieces.js';
 import { deleteRhythm, isCustom, saveRhythm } from '../library.js';
-import { stopRun } from '../game.js';
+import { handleHit, stopRun } from '../game.js';
 import { MAX_BPM, MIN_BPM, currentBpm, currentExercise, forgetProgress, prefs, savePrefs } from '../prefs.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
@@ -18,6 +18,11 @@ let original = null; // cómo estaba al abrir, para saber si hay cambios
 let editingId = null; // id del ritmo que se edita, o null si es nuevo
 let bpm = 80;
 let barIndex = 0; // compás a la vista
+let recording = false;
+let recordedLap = null; // vuelta del bucle en la que se grabó el último golpe
+
+export const isEditorOpen = () => $('editor').open;
+export const isRecording = () => recording;
 
 const pattern = () => history.present;
 const snapshot = () => JSON.stringify([$('e-name').value, bpm, pattern()]);
@@ -27,7 +32,7 @@ const grid = createGrid($('e-grid'), {
     edit(rhythm.setHit(pattern(), barIndex, id, step, isOn), { merge: sameStroke });
     if (isOn && !isLooping()) preview(id);
   },
-  onPreview: preview,
+  onPiece: (piece, stamp) => handleHit(piece, 0.8, stamp, 'touch'),
 });
 
 async function preview(id) {
@@ -36,6 +41,7 @@ async function preview(id) {
 }
 
 function edit(next, options) {
+  recordedLap = null;
   history = change(history, next, options);
   render();
 }
@@ -58,12 +64,17 @@ function render() {
   $('e-bpmo').textContent = bpm + ' bpm';
   $('e-click').checked = prefs.metronome;
   $('e-play').textContent = isLooping() ? 'Parar' : 'Escuchar';
+  $('e-record').textContent = recording ? 'Dejar de grabar' : 'Grabar';
+  $('e-record').setAttribute('aria-pressed', recording);
   $('e-delete').hidden = !editingId;
   showFooter('main');
 }
 
+const RECORDING_HELP =
+  'Grabando: toca y cada golpe se escribe en su casilla. Deshacer quita la última vuelta.';
+
 // El pie enseña los botones normales ('main') o una pregunta ('discard', 'delete')
-function showFooter(name, message = '') {
+function showFooter(name, message = recording ? RECORDING_HELP : '') {
   for (const footer of ['main', 'discard', 'delete']) $('e-foot-' + footer).hidden = footer !== name;
   $('e-message').textContent = message;
 }
@@ -146,21 +157,16 @@ $('e-delete-yes').onclick = remove;
 $('e-discard-yes').onclick = () => $('editor').close();
 for (const id of ['e-discard-no', 'e-delete-no']) $(id).onclick = () => showFooter('main');
 
-// Con Escape tampoco se pierden cambios sin avisar
+// Escape para el bucle si suena y, si no, cierra sin perder cambios por sorpresa
 $('editor').addEventListener('cancel', (event) => {
   event.preventDefault();
-  requestClose();
+  if (isLooping()) stopPlayback();
+  else requestClose();
 });
 $('editor').addEventListener('close', () => {
-  stopLoop();
-  grid.showPlayhead(-1);
+  stopPlayback();
 });
 
-$('e-play').onclick = async () => {
-  if (isLooping()) stopLoop();
-  else await startLoop(() => ({ bpm, ...pattern() }), barIndex);
-  render();
-};
 $('e-bpm').oninput = (event) => setBpm(Number(event.target.value));
 $('e-slower').onclick = () => setBpm(bpm - 5);
 $('e-faster').onclick = () => setBpm(bpm + 5);
@@ -195,9 +201,51 @@ function insertBar(copy) {
   edit(next);
 }
 
+/* ---------- Escuchar y grabar ---------- */
+
+const loopSource = () => ({ bpm, ...pattern() });
+
+function stopPlayback() {
+  stopLoop();
+  recording = false;
+  grid.showPlayhead(-1);
+  render();
+}
+
+$('e-play').onclick = async () => {
+  if (isLooping()) {
+    stopPlayback();
+    return;
+  }
+  await startLoop(loopSource, { firstBar: barIndex });
+  render();
+};
+
+// Como un pedal de loop: Grabar da la entrada y empieza; al volver a pulsarlo se deja
+// de escribir, pero el bucle sigue sonando. Si ya sonaba, se graba encima sin parar.
+$('e-record').onclick = async () => {
+  recording = !recording;
+  recordedLap = null;
+  if (recording && !isLooping()) await startLoop(loopSource, { firstBar: barIndex, countIn: true });
+  document.activeElement?.blur(); // Espacio es el bombo: que no pulse el botón
+  render();
+};
+
+// Cada vuelta del bucle es una capa: Deshacer quita la última entera
+on('hit', ({ piece, stamp }) => {
+  if (!recording) return;
+  const place = placeHit(piece, stamp);
+  if (!place) return;
+  const next = rhythm.setHit(pattern(), place.bar, PIECES[piece].id, place.step, true);
+  if (next === pattern()) return;
+  edit(next, { merge: recordedLap === place.lap });
+  recordedLap = place.lap;
+});
+
 /* ---------- Deshacer y rehacer ---------- */
 
 function travel(step) {
+  recordedLap = null;
   history = step(history);
   render();
 }
@@ -212,18 +260,26 @@ $('editor').addEventListener('keydown', (event) => {
 
 /* ---------- Mientras suena ---------- */
 
+function followRecording(position) {
+  if (!$('e-foot-main').hidden) {
+    $('e-message').textContent = position?.count ? `Prepárate: ${position.count}` : RECORDING_HELP;
+  }
+  if (position?.bar !== undefined && position.bar !== barIndex) {
+    barIndex = position.bar; // la rejilla sigue al bucle
+    render();
+  }
+}
+
 export function updateEditor(now) {
   if (!isLooping()) return;
   const position = loopPosition(now);
+  if (recording) followRecording(position);
   grid.showPlayhead(position?.bar === barIndex ? position.step : -1);
   [...$('e-bars').children].forEach((tab, i) => tab.classList.toggle('now', i === position?.bar));
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden || !isLooping()) return;
-  stopLoop();
-  grid.showPlayhead(-1);
-  render();
+  if (document.hidden && isLooping()) stopPlayback();
 });
 
 on(

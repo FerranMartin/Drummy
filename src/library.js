@@ -1,14 +1,16 @@
-// Todos los ejercicios: los de la app y los ritmos creados con el editor,
-// que se guardan en el navegador.
+// Todo lo que se puede tocar: los ejercicios de la app, las lecciones de los caminos
+// y los ritmos creados con el editor, que se guardan en el navegador.
 import { EXERCISES } from './data/exercises.js';
+import { PATHS } from './data/paths.js';
 import { TRIPLETS, isValidRhythm, patternOf } from './core/rhythm.js';
 
 const STORAGE_KEY = 'drummy.rhythms.v1';
 
-// Lo que identifica a un ejercicio en lo guardado. Los ritmos propios usan un id
-// para poder cambiarles el nombre sin perder el progreso.
+// Lo que identifica a un ejercicio en lo guardado. Los ritmos propios y las lecciones
+// usan un id para poder cambiarles el nombre sin perder el progreso.
 export const keyOf = (exercise) => exercise.id ?? exercise.name;
-export const isCustom = (exercise) => Boolean(exercise.id);
+export const isCustom = (exercise) => exercise.custom === true;
+export const isLesson = (exercise) => exercise.path !== undefined;
 
 export function parseRhythms(json) {
   try {
@@ -34,6 +36,7 @@ function toExercise(rhythm) {
   const length = bars.length === 1 ? 'Un compás' : `${bars.length} compases`;
   return {
     ...rhythm,
+    custom: true,
     group: 'Mis ritmos',
     tip: `${length} en ${steps === TRIPLETS ? 'tresillos' : 'semicorcheas'}, creado por ti.`,
     count:
@@ -43,15 +46,26 @@ function toExercise(rhythm) {
   };
 }
 
-export const allExercises = () => [...rhythms.map(toExercise), ...EXERCISES];
-export const findExercise = (key) => allExercises().find((exercise) => keyOf(exercise) === key);
+// Los caminos con sus lecciones listas para tocar
+export const paths = PATHS.map((path) => ({
+  ...path,
+  lessons: path.lessons.map((lesson) => ({ ...lesson, id: `${path.id}/${lesson.id}`, path: path.id })),
+}));
+export const pathOf = (lesson) => paths.find(({ id }) => id === lesson.path);
 
-// El siguiente de la lista, sin saltar de los ritmos propios a los de la app
+// Los ejercicios sueltos, sin las lecciones
+export const allExercises = () => [...rhythms.map(toExercise), ...EXERCISES];
+
+const everything = () => [...allExercises(), ...paths.flatMap((path) => path.lessons)];
+export const findExercise = (key) => everything().find((exercise) => keyOf(exercise) === key);
+
+// El siguiente de su lista: no salta entre ritmos propios, ejercicios y caminos
 export function exerciseAfter(key) {
-  const list = allExercises();
-  const index = list.findIndex((exercise) => keyOf(exercise) === key);
-  const next = list[index + 1];
-  return next && isCustom(next) === isCustom(list[index]) ? next : null;
+  const current = findExercise(key);
+  const list = isLesson(current)
+    ? pathOf(current).lessons
+    : allExercises().filter((exercise) => isCustom(exercise) === isCustom(current));
+  return list[list.findIndex((exercise) => keyOf(exercise) === key) + 1] ?? null;
 }
 
 // Devuelven si se ha podido guardar en el navegador
