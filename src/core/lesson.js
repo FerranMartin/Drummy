@@ -1,7 +1,7 @@
 // De lo que se escribe en content/ a una lección lista para tocar, y la
 // comprobación de que está bien escrita.
 import { PIECES } from './pieces.js';
-import { SIXTEENTHS, TRIPLETS, isHit, removeSpaces, stepsOf } from './pattern.js';
+import { OPEN, SIXTEENTHS, TRIPLETS, isHit, isRow, removeSpaces, stepsOf } from './pattern.js';
 
 export const MIN_BPM = 40;
 export const MAX_BPM = 180;
@@ -71,14 +71,28 @@ export function lessonProblems(lesson) {
     for (const [piece, row] of Object.entries(bar)) {
       const where = `compás ${i + 1}, ${piece}:`;
       check(PIECE_IDS.includes(piece), `${where} esa pieza no existe. Hay: ${PIECE_IDS.join(', ')}`);
-      check(/^[xDI.]*$/.test(row), `${where} solo se puede usar x, D, I y punto`);
+      check(isRow(row), `${where} solo se puede usar x, D, I, >, o y punto`);
+      check(piece === 'charles' || !row.includes(OPEN), `${where} solo se abre el charles`);
       check([SIXTEENTHS, TRIPLETS].includes(row.length), `${where} tiene ${row.length} pasos y son 16 o 12`);
       check(row.length === steps, `${where} no tiene los mismos pasos que las demás filas`);
       hits += [...row].filter(isHit).length;
     }
   });
   check(hits > 0, 'no tiene ningún golpe');
+  check(handsNeeded(lesson.bars, steps) <= 2, 'hay un momento con más de dos manos a la vez');
   return problems;
+}
+
+// Cuántos golpes de mano coinciden como mucho. El bombo no cuenta: va con el pie.
+function handsNeeded(bars, steps) {
+  let most = 0;
+  for (const bar of bars) {
+    const hands = Object.entries(bar).filter(([piece]) => piece !== 'bombo');
+    for (let step = 0; step < steps; step++) {
+      most = Math.max(most, hands.filter(([, row]) => isHit(row[step])).length);
+    }
+  }
+  return most;
 }
 
 // Los fallos de todo el contenido: ['desde-cero/pulso: falta "tip"', ...]

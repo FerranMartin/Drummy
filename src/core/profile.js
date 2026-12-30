@@ -116,7 +116,7 @@ function mergeRhythms(local, incoming, nameCopy) {
 
 /* ---------- Copias de seguridad ---------- */
 
-const BACKUP_FORMAT = 1; // súbelo si una versión antigua de la app no sabría leer la copia
+const BACKUP_FORMAT = 2; // súbelo si una versión antigua de la app no sabría leer la copia
 
 export const toBackup = (profiles, date) => ({
   app: 'drummy',

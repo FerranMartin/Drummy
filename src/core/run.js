@@ -80,7 +80,7 @@ function score(run, note, result, error) {
     run.perPiece[note.piece].hits++;
     run.combo++;
   }
-  return { result, piece: note.piece, error };
+  return { result, piece: note.piece, error, note };
 }
 
 function scoreExtra(run, piece) {

@@ -5,7 +5,7 @@
 //   steps  pasos por compás: 16 (semicorcheas) o 12 (tresillos)
 //   bars   compases, en el formato de pattern.js, sin espacios
 import { MAX_BPM, MIN_BPM } from './lesson.js';
-import { SIXTEENTHS, TRIPLETS, isHit, mapRows, stepsOf } from './pattern.js';
+import { SIXTEENTHS, TRIPLETS, isHit, isRow, mapRows, stepsOf } from './pattern.js';
 import { PIECES } from './pieces.js';
 
 export const MAX_BARS = 8;
@@ -84,7 +84,8 @@ export function isValidRhythm(rhythm) {
   const steps = stepsOf(bars);
   const validRow = ([piece, row]) =>
     PIECE_IDS.includes(piece) &&
-    /^[xDI.]+$/.test(row) &&
+    typeof row === 'string' &&
+    isRow(row) &&
     row.length === steps &&
     [SIXTEENTHS, TRIPLETS].includes(steps);
   return bars.every((bar) => Object.entries(bar).every(validRow)) && !isEmpty(rhythm);

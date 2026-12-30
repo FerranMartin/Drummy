@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
 import ca from '../src/i18n/ca.js';
 import es from '../src/i18n/es.js';
-import { handName, keyName, setLanguage, t } from '../src/i18n/index.js';
+import { keyName, markLabel, setLanguage, t } from '../src/i18n/index.js';
 
 afterEach(() => setLanguage('es'));
 
@@ -44,7 +44,7 @@ describe('los diccionarios', () => {
 test('los textos cambian con el idioma', () => {
   expect(t('hud.bar', { n: 2, total: 4 })).toBe('Compás 2 de 4');
   expect(t('profiles.lessons', { n: 1 })).toBe('1 lección superada');
-  expect([handName('I'), keyName(['Space', 'Espacio']), keyName(['KeyA', 'A'])]).toEqual([
+  expect([markLabel('I'), keyName(['Space', 'Espacio']), keyName(['KeyA', 'A'])]).toEqual([
     'I',
     'Espacio',
     'A',
@@ -52,5 +52,5 @@ test('los textos cambian con el idioma', () => {
   setLanguage('ca');
   expect(t('hud.bar', { n: 2, total: 4 })).toBe('Compàs 2 de 4');
   expect(t('profiles.lessons', { n: 3 })).toBe('3 lliçons superades');
-  expect([handName('I'), keyName(['Space', 'Espacio'])]).toEqual(['E', 'Espai']);
+  expect([markLabel('I'), keyName(['Space', 'Espacio'])]).toEqual(['E', 'Espai']);
 });

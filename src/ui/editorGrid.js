@@ -1,7 +1,7 @@
 // La rejilla del editor: una fila por pieza y una columna por paso.
-import { handOf, TRIPLETS } from '../core/pattern.js';
+import { TRIPLETS } from '../core/pattern.js';
 import { PIECES, SCORE_ORDER, pieceIndex } from '../core/pieces.js';
-import { handName, language, pieceName, t } from '../i18n/index.js';
+import { markLabel, language, pieceName, t } from '../i18n/index.js';
 import { hasHit } from '../core/rhythm.js';
 
 const ROWS = SCORE_ORDER.map((id) => PIECES[pieceIndex(id)]);
@@ -104,8 +104,7 @@ export function createGrid(container, { onPaint, onPiece }) {
       for (const cell of container.querySelectorAll('.cell')) {
         const { id } = ROWS[cell.dataset.row];
         cell.setAttribute('aria-pressed', hasHit(bar, id, cell.dataset.step));
-        const hand = handOf(bar[id]?.[cell.dataset.step]);
-        cell.textContent = hand ? handName(hand) : '';
+        cell.textContent = markLabel(bar[id]?.[cell.dataset.step]);
       }
     },
     // Marca la columna que está sonando (-1: ninguna)

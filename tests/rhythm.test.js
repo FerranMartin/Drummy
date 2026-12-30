@@ -14,7 +14,8 @@ import {
   removeBar,
   setHit,
 } from '../src/core/rhythm.js';
-import { getSingles } from '../src/library.js';
+import { volumeAt } from '../src/core/pattern.js';
+import { getPaths, getSingles } from '../src/library.js';
 
 const withBar = (bar, steps = 16) => ({ steps, bars: [bar] });
 
@@ -89,7 +90,8 @@ describe('guardar', () => {
   const good = { id: 'mio-1', name: 'Uno', bpm: 80, bars: [{}, { caja: 'x...........' }] };
 
   test('las lecciones de la app se pueden copiar', () => {
-    for (const lesson of getSingles()) expect(isValidRhythm({ ...lesson, id: 'mio-1' })).toBe(true);
+    const lessons = [...getSingles(), ...getPaths().flatMap((path) => path.lessons)];
+    for (const lesson of lessons) expect(isValidRhythm({ ...lesson, id: 'mio-1' })).toBe(true);
     expect(patternOf(good).steps).toBe(12);
   });
 
@@ -113,5 +115,21 @@ describe('guardar', () => {
     expect(compactBars([{ caja: '....', bombo: 'x...' }])).toEqual([{ bombo: 'x...' }]);
     expect(cleanName('   ')).toBe('');
     expect(cleanName(' a ')).toBe('a');
+  });
+});
+
+describe('acentos y charles abierto', () => {
+  const bars = [{ caja: '>...x...........', charles: 'x.......o.......' }];
+
+  test('con acentos, los demás golpes de la fila suenan más flojo', () => {
+    const [{ caja, charles }] = bars;
+    expect(volumeAt(caja, 0)).toBeGreaterThan(volumeAt(caja, 4));
+    expect(volumeAt(charles, 0)).toBeGreaterThan(volumeAt(caja, 4)); // solo baja la fila acentuada
+  });
+
+  test('se pueden copiar al editor y guardar', () => {
+    expect(isValidRhythm({ id: 'mio-1', name: 'Uno', bpm: 80, bars })).toBe(true);
+    const edited = setHit(patternOf({ bars }), 0, 'caja', 8, true);
+    expect(edited.bars[0].caja).toBe('>...x...x.......');
   });
 });

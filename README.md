@@ -32,7 +32,7 @@ src/
   content/     Las lecciones y los caminos. Es lo único que se toca para añadir contenido
     paths/       Un archivo por camino
     singles.js   Las lecciones sueltas
-    patterns.js  Patrones que se repiten, con nombre
+    patterns.js  Patrones y compases que se repiten, con nombre
     ca/          Las lecciones y los caminos en catalán
   i18n/        Los textos de la app, un archivo por idioma
   core/        Reglas: patrones, puntuación, caminos, teclas y edición de ritmos. Sin pantalla ni sonido
@@ -77,8 +77,12 @@ Una lección es un objeto. Solo hay que traducirla después (ver [Idiomas](#idio
 | `x`   | Un golpe                  |
 | `D`   | Un golpe con la derecha   |
 | `I`   | Un golpe con la izquierda |
+| `>`   | Un golpe fuerte           |
+| `o`   | El charles, abierto       |
 | `.`   | Silencio                  |
 | ` `   | Nada: separa los tiempos  |
+
+El acento y el charles abierto se ven en la nota y suenan distinto, pero no se puntúan: solo cuenta tocar la pieza a tiempo.
 
 Con 16 pasos cada tiempo se divide en cuatro; con 12, en tres. Si se dan menos compases de los que se tocan, se repiten.
 

@@ -3,6 +3,7 @@
 import { PIECES } from '../core/pieces.js';
 import { nearestStep } from '../core/record.js';
 import { hasHit } from '../core/rhythm.js';
+import { volumeAt } from '../core/pattern.js';
 import { profile } from '../profiles.js';
 import { settings } from '../settings.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './engine.js';
@@ -60,7 +61,9 @@ function scheduleStep() {
 
   if (profile.metronome && step % stepsPerBeat === 0) playClick(time, step === 0);
   PIECES.forEach(({ id }, piece) => {
-    if (hasHit(bars[bar], id, step) && !loop.muted.has(piece)) playPiece(piece, time);
+    if (!hasHit(bars[bar], id, step) || loop.muted.has(piece)) return;
+    const row = bars[bar][id];
+    playPiece(piece, time, volumeAt(row, step), row[step]);
   });
   loop.muted.clear();
   loop.timeline.push(current);

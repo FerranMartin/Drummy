@@ -1,4 +1,5 @@
 // La batería y el metrónomo se sintetizan aquí: no hay archivos de audio.
+import { OPEN } from '../core/pattern.js';
 import { PIECES } from '../core/pieces.js';
 import { audioCtx, audioOut } from './engine.js';
 
@@ -12,6 +13,13 @@ function getNoise() {
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   }
   return noiseBuffer;
+}
+
+// El charles abierto sigue sonando hasta que se vuelve a tocar el charles
+let openHat = null;
+function closeHat(time) {
+  openHat?.gain.setTargetAtTime(0, time, 0.012);
+  openHat = null;
 }
 
 // Volumen que arranca en `volume` y se apaga en `duration` segundos
@@ -31,9 +39,14 @@ function playNoise(time, volume, duration, filterType, frequency, q = 0.7) {
   filter.type = filterType;
   filter.frequency.value = frequency;
   filter.Q.value = q;
-  source.connect(filter).connect(fadeOut(time, volume, duration));
+  const level = audioCtx.createGain(); // para poder cortarlo antes de que se apague
+  source
+    .connect(filter)
+    .connect(level)
+    .connect(fadeOut(time, volume, duration));
   source.start(time, Math.random());
   source.stop(time + duration);
+  return level;
 }
 
 // Tono que baja de una frecuencia a otra, como un parche al golpearlo
@@ -56,8 +69,10 @@ const PIECE_SOUNDS = {
     playNoise(time, volume * 0.6, 0.18, 'highpass', 1600);
     playTone(time, volume * 0.5, 0.12, 230, 160, 'triangle');
   },
-  charles(time, volume) {
-    playNoise(time, volume * 0.35, 0.06, 'highpass', 8000);
+  charles(time, volume, mark) {
+    closeHat(time);
+    if (mark === OPEN) openHat = playNoise(time, volume * 0.35, 0.7, 'highpass', 6500);
+    else playNoise(time, volume * 0.35, 0.06, 'highpass', 8000);
   },
   crash(time, volume) {
     playNoise(time, volume * 0.4, 1.3, 'highpass', 4500);
@@ -78,9 +93,9 @@ const PIECE_SOUNDS = {
   },
 };
 
-// time = 0 significa "ahora mismo"
-export function playPiece(piece, time, volume = 0.8) {
-  PIECE_SOUNDS[PIECES[piece].id](Math.max(time, audioCtx.currentTime), volume);
+// time = 0 significa "ahora mismo". La marca (ver pattern.js) dice si el charles va abierto.
+export function playPiece(piece, time, volume = 0.8, mark = 'x') {
+  PIECE_SOUNDS[PIECES[piece].id](Math.max(time, audioCtx.currentTime), volume, mark);
 }
 
 export function playClick(time, accent) {

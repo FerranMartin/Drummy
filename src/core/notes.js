@@ -1,5 +1,5 @@
 // Convierte los patrones de una lección en notas con su momento exacto.
-import { handOf, isHit } from './pattern.js';
+import { isHit, volumeAt } from './pattern.js';
 import { PIECES, pieceIndex } from './pieces.js';
 import { MAX_WINDOW, PENDING } from './scoring.js';
 
@@ -17,7 +17,8 @@ export function buildNotes(lesson, bpm, barCount) {
         notes.push({
           time: (barIndex + step / pattern.length) * secondsPerBar, // segundos
           piece: pieceIndex(id),
-          hand: handOf(pattern[step]), // D, I o nada
+          mark: pattern[step], // x, D, I, > u o (ver pattern.js)
+          volume: volumeAt(pattern, step),
           result: PENDING,
           window: MAX_WINDOW, // margen para acertarla, en segundos
         });

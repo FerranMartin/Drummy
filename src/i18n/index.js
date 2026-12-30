@@ -1,5 +1,6 @@
 // El idioma de la app. Los textos están en es.js y ca.js, con las mismas claves;
 // los de las lecciones, en content/. Cada perfil guarda su idioma (ver profiles.js).
+import { ACCENT, OPEN } from '../core/pattern.js';
 import { emit } from '../events.js';
 import ca from './ca.js';
 import es from './es.js';
@@ -35,8 +36,11 @@ export function t(key, params = {}) {
 
 export const pieceName = (id) => t(`piece.${id}`);
 
-// En los patrones la mano siempre se escribe D o I; lo que se enseña depende del idioma
-export const handName = (mark) => t(`hand.${mark}`);
+// Lo que se escribe sobre un golpe: la mano (depende del idioma), el acento o el charles abierto
+export function markLabel(mark) {
+  if (mark === 'D' || mark === 'I') return t(`hand.${mark}`);
+  return mark === ACCENT || mark === OPEN ? mark : '';
+}
 
 // Una tecla es [código, texto]. El espacio es la única con nombre que se traduce.
 export const keyName = ([code, label]) => (code === 'Space' ? t('key.space') : label);

@@ -1,5 +1,6 @@
 // Las notas que bajan por la pista.
-import { handName } from '../i18n/index.js';
+import { ACCENT } from '../core/pattern.js';
+import { markLabel } from '../i18n/index.js';
 import { KICK, PIECES } from '../core/pieces.js';
 import { MISS } from '../core/scoring.js';
 import { wasPlayed } from '../core/run.js';
@@ -26,12 +27,18 @@ function drawPad(ctx, note, depth) {
   const piece = PIECES[note.piece];
   const { scale, y } = project(depth);
   const x = laneX(note.piece, scale);
-  const r = layout.padRadius * scale * 0.9;
+  const accent = note.mark === ACCENT;
+  const r = layout.padRadius * scale * (accent ? 1.06 : 0.9);
   const top = y - layout.padRadius * scale * 0.12;
   if (piece.cymbal) drawCymbal(ctx, piece, x, top, r);
   else drawDrum(ctx, piece, x, top, r);
-  if (note.hand && r > 9)
-    drawText(ctx, handName(note.hand), x, top + 1, { size: Math.round(r * 0.72), color: COLORS.dark });
+  if (accent) {
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    ctx.strokeStyle = COLORS.orange;
+    strokeEllipse(ctx, x, top, r, r * 0.44);
+  }
+  const label = markLabel(note.mark);
+  if (label && r > 9) drawText(ctx, label, x, top + 1, { size: Math.round(r * 0.72), color: COLORS.dark });
 }
 
 function drawCymbal(ctx, piece, x, y, r) {

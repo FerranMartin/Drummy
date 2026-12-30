@@ -113,7 +113,7 @@ function scheduleSounds() {
   if (run.mode !== 'demo') return;
   while (nextDemoNote < run.notes.length && startAt + run.notes[nextDemoNote].time < horizon) {
     const note = run.notes[nextDemoNote++];
-    playPiece(note.piece, startAt + note.time);
+    playPiece(note.piece, startAt + note.time, note.volume, note.mark);
   }
 }
 
@@ -124,22 +124,30 @@ function scheduleSounds() {
 //   stamp     hora del golpe según el navegador, en ms
 //   source    'key', 'midi' o 'touch'
 export function handleHit(piece, velocity, stamp, source) {
-  if (source === 'midi' ? settings.soundOnMidi : settings.soundOnKeys) {
-    ensureAudio();
-    playPiece(piece, 0, 0.25 + 0.75 * velocity);
-  }
+  const outcome = isCalibrating() ? null : judgeHit(piece, stamp);
+  if (source === 'midi' ? settings.soundOnMidi : settings.soundOnKeys)
+    playHit(piece, velocity, source, outcome);
   effects.lastHitAt[piece] = performance.now();
   emit('hit', { piece, stamp });
 
-  if (isCalibrating()) {
-    recordCalibrationHit(stamp);
-  } else if (run?.mode === 'wait') {
-    showOutcome(rules.hitStep(run, piece));
-  } else if (run?.mode === 'play') {
-    const outcome = rules.hitInTime(run, piece, toAudioTime(stamp) - startAt - settings.delayMs / 1000);
-    if (outcome && outcome.result !== EXTRA) addCapped(effects.marks, { error: outcome.error }, 16);
-    showOutcome(outcome);
-  }
+  if (isCalibrating()) recordCalibrationHit(stamp);
+  showOutcome(outcome);
+}
+
+function judgeHit(piece, stamp) {
+  if (run?.mode === 'wait') return rules.hitStep(run, piece);
+  if (run?.mode !== 'play') return null;
+  const outcome = rules.hitInTime(run, piece, toAudioTime(stamp) - startAt - settings.delayMs / 1000);
+  if (outcome && outcome.result !== EXTRA) addCapped(effects.marks, { error: outcome.error }, 16);
+  return outcome;
+}
+
+// El teclado no mide la fuerza ni abre el charles: suena como la nota que se ha acertado
+function playHit(piece, velocity, source, outcome) {
+  ensureAudio();
+  const { volume, mark } = outcome?.note ?? {};
+  const played = 0.25 + 0.75 * velocity;
+  playPiece(piece, 0, source === 'midi' ? played : (volume ?? played), mark);
 }
 
 function showOutcome(outcome) {

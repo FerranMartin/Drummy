@@ -1,17 +1,10 @@
-import { BACKBEAT, EIGHTHS, ONE_AND_THREE, QUARTERS } from '../patterns.js';
+import { BACKBEAT, FIRST_BEAT, ONE_AND_THREE, QUARTERS, ROCK, withCrash } from '../patterns.js';
 
-const FIRST_BEAT = 'x... .... .... ....';
-
-// Los compases con los que se monta todo el camino
-const basic = { charles: EIGHTHS, bombo: ONE_AND_THREE, caja: BACKBEAT };
-const doubleKick = { ...basic, bombo: 'x... .... x.x. ....' };
-const earlyKick = { ...basic, bombo: 'x... ..x. x... ....' };
-
-// La mano derecha toca el crash en el 1, así que el charles entra después
-const withCrash = (bar) => ({ ...bar, crash: FIRST_BEAT, charles: '..x. x.x. x.x. x.x.' });
+const doubleKick = { ...ROCK, bombo: 'x... .... x.x. ....' };
+const earlyKick = { ...ROCK, bombo: 'x... ..x. x... ....' };
 
 // Los remates van en corcheas, a la misma velocidad que el charles, empezando con la derecha
-const oneBeatFill = { ...basic, charles: 'x.x. x.x. x.x. ....', caja: '.... x... .... D.I.' };
+const oneBeatFill = { ...ROCK, charles: 'x.x. x.x. x.x. ....', caja: '.... x... .... D.I.' };
 const twoBeatFill = {
   charles: 'x.x. x.x. .... ....',
   bombo: FIRST_BEAT,
@@ -26,9 +19,9 @@ const fullFill = {
 };
 
 const song = [
-  withCrash(basic),
-  basic,
-  basic,
+  withCrash(ROCK),
+  ROCK,
+  ROCK,
   twoBeatFill,
   withCrash(doubleKick),
   doubleKick,
@@ -73,7 +66,7 @@ export default {
       id: 'bombo-negras',
       name: 'Bombo en los cuatro tiempos',
       bpm: 75,
-      bars: [{ ...basic, bombo: QUARTERS }],
+      bars: [{ ...ROCK, bombo: QUARTERS }],
       tip: 'El pie marca todos los tiempos, como un reloj. En 2 y 4 suenan a la vez charles, caja y bombo.',
       count: 'Cuenta: 1 y 2 y 3 y 4 y. El bombo va con los números.',
     },
@@ -91,7 +84,7 @@ export default {
       id: 'crash-charles',
       name: 'Del crash al charles',
       bpm: 60,
-      bars: [withCrash(basic)],
+      bars: [withCrash(ROCK)],
       tip: 'La mano derecha toca el crash y vuelve enseguida al charles, en el “y” del 1. Empieza a volver en cuanto suene.',
       count: 'Cuenta: crash y 2 y 3 y 4 y.',
     },
@@ -100,7 +93,7 @@ export default {
       name: 'Un crash cada cuatro compases',
       bpm: 75,
       barCount: 8,
-      bars: [withCrash(basic), basic, basic, basic],
+      bars: [withCrash(ROCK), ROCK, ROCK, ROCK],
       tip: 'Las canciones suelen ir en grupos de cuatro compases, y el crash anuncia que empieza uno. No pierdas la cuenta.',
       count: 'Cuenta el compás en el 1: 1, 2, 3, 4; 2, 2, 3, 4; 3, 2, 3, 4; 4, 2, 3, 4.',
     },
@@ -111,7 +104,7 @@ export default {
       name: 'Tu primer remate',
       bpm: 65,
       barCount: 8,
-      bars: [basic, oneBeatFill],
+      bars: [ROCK, oneBeatFill],
       tip: 'En el 4 del segundo compás la derecha deja el charles y toca la caja con la izquierda: derecha, izquierda. Y vuelve al ritmo.',
       count: 'El remate va en “4 y”, igual de rápido que el charles.',
     },
@@ -120,7 +113,7 @@ export default {
       name: 'De la caja al tom',
       bpm: 65,
       barCount: 8,
-      bars: [basic, twoBeatFill],
+      bars: [ROCK, twoBeatFill],
       tip: 'El remate empieza ahora en el 3: dos golpes en la caja y dos en el tom 1. No corras, que es donde todo el mundo se acelera.',
       count: 'Cuenta: 3 y (caja), 4 y (tom 1).',
     },
@@ -129,7 +122,7 @@ export default {
       name: 'La vuelta entera',
       mode: 'wait',
       bpm: 60,
-      bars: [basic, fullFill],
+      bars: [ROCK, fullFill],
       tip: 'Un compás entero de remate: dos golpes en cada tambor, de izquierda a derecha. Sin prisa, la pista te espera.',
       count: 'Caja, tom 1, tom 2, tom base: dos golpes en cada uno.',
     },
@@ -138,7 +131,7 @@ export default {
       name: 'Remate y crash',
       bpm: 65,
       barCount: 8,
-      bars: [withCrash(basic), fullFill],
+      bars: [withCrash(ROCK), fullFill],
       tip: 'El remate no acaba en el último tom, sino en el crash del compás siguiente. Tócalo con el bombo y sigue con el ritmo.',
       count: 'Cuenta: 1 y 2 y 3 y 4 y, ¡crash!',
     },

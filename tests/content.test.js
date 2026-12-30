@@ -38,8 +38,13 @@ describe('las erratas se explican', () => {
   test.each([
     [{ bars: [{ caja: 'x...' }] }, 'compás 1, caja: tiene 4 pasos y son 16 o 12'],
     [{ bars: [{ gong: 'x... .... .... ....' }] }, 'gong: esa pieza no existe'],
-    [{ bars: [{ caja: 'o... .... .... ....' }] }, 'solo se puede usar x, D, I y punto'],
+    [{ bars: [{ caja: 'z... .... .... ....' }] }, 'solo se puede usar x, D, I, >, o y punto'],
     [{ bars: [{ caja: 'x... .... .... ....', bombo: 'x.. ... ... ...' }] }, 'no tiene los mismos pasos'],
+    [{ bars: [{ caja: 'o... .... .... ....' }] }, 'solo se abre el charles'],
+    [
+      { bars: [{ caja: 'x... .... .... ....', crash: 'x... .... .... ....', ride: 'x... .... .... ....' }] },
+      'más de dos manos',
+    ],
     [{ bars: [{}] }, 'no tiene ningún golpe'],
     [{ id: 'Mi lección' }, 'el id solo puede llevar'],
     [{ bpm: 300 }, '"bpm" tiene que estar'],
