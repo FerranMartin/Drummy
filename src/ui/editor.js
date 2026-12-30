@@ -6,11 +6,12 @@ import { change, createHistory, redo, undo } from '../core/history.js';
 import { SIXTEENTHS, TRIPLETS } from '../core/pattern.js';
 import * as rhythm from '../core/rhythm.js';
 import { PIECES, pieceIndex } from '../core/pieces.js';
-import { findLesson } from '../library.js';
 import { deleteRhythm, saveRhythm } from '../rhythms.js';
 import { openLesson, openLibrary } from '../router.js';
 import { handleHit, stopRun } from '../game.js';
-import { MAX_BPM, MIN_BPM, currentBpm, currentLesson, forgetProgress, prefs, savePrefs } from '../prefs.js';
+import { MAX_BPM, MIN_BPM } from '../core/lesson.js';
+import { currentBpm, currentLesson } from '../currentLesson.js';
+import { profile, saveProfile } from '../profiles.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 import { createGrid } from './editorGrid.js';
@@ -64,7 +65,7 @@ function render() {
   $('e-12').setAttribute('aria-pressed', steps === TRIPLETS);
   $('e-bpm').value = bpm;
   $('e-bpmo').textContent = bpm + ' bpm';
-  $('e-click').checked = prefs.metronome;
+  $('e-click').checked = profile.metronome;
   $('e-play').textContent = isLooping() ? 'Parar' : 'Escuchar';
   $('e-record').textContent = recording ? 'Dejar de grabar' : 'Grabar';
   $('e-record').setAttribute('aria-pressed', recording);
@@ -120,7 +121,6 @@ function save() {
     showFooter('main', 'Pon al menos un golpe antes de guardar.');
     return;
   }
-  const previous = findLesson(editingId);
   const saved = {
     id: editingId ?? `mio-${Date.now().toString(36)}`,
     name: rhythm.cleanName($('e-name').value),
@@ -131,9 +131,6 @@ function save() {
     showFooter('main', 'El navegador no ha dejado guardarlo.');
     return;
   }
-  // El récord era de otro patrón. Si solo cambian el nombre o el tempo, se conserva.
-  const samePattern = previous && JSON.stringify(previous.bars) === JSON.stringify(saved.bars);
-  forgetProgress(saved.id, { keepBest: samePattern });
   $('editor').close();
   openLesson(saved.id);
 }
@@ -143,7 +140,6 @@ function remove() {
     showFooter('main', 'El navegador no ha dejado borrarlo.');
     return;
   }
-  forgetProgress(editingId);
   $('editor').close();
   openLibrary();
 }
@@ -173,8 +169,8 @@ $('e-bpm').oninput = (event) => setBpm(Number(event.target.value));
 $('e-slower').onclick = () => setBpm(bpm - 5);
 $('e-faster').onclick = () => setBpm(bpm + 5);
 $('e-click').onchange = (event) => {
-  prefs.metronome = event.target.checked;
-  savePrefs();
+  profile.metronome = event.target.checked;
+  saveProfile();
 };
 
 function setBpm(value) {

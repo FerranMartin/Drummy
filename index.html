@@ -23,6 +23,7 @@
         <button id="create">Crear ritmo</button>
         <button id="connect">Conectar batería USB</button>
         <button id="setup">Ajustes</button>
+        <button id="who"></button>
       </header>
 
       <!-- Pantalla principal. La rellena src/ui/library.js -->
@@ -133,6 +134,49 @@
         sola)</label
       >
       <div class="row spaced"><button id="close" class="go">Listo</button></div>
+    </dialog>
+
+    <!-- Lo rellena src/ui/profiles.js -->
+    <dialog id="profiles" aria-labelledby="p-title">
+      <h2 id="p-title">Perfiles</h2>
+      <div id="p-list"></div>
+      <div id="p-manage">
+        <form id="p-create" class="row">
+          <input
+            id="p-new"
+            type="text"
+            maxlength="24"
+            placeholder="Nombre del nuevo perfil"
+            aria-label="Nombre del nuevo perfil"
+            autocomplete="off"
+          />
+          <button>Crear perfil</button>
+        </form>
+        <h3 id="p-current"></h3>
+        <form id="p-rename" class="row">
+          <input id="p-name" type="text" maxlength="24" aria-label="Nombre del perfil" autocomplete="off" />
+          <button>Cambiar nombre</button>
+          <button type="button" id="p-delete">Borrar perfil</button>
+        </form>
+        <div id="p-sure" class="row spaced foot" hidden>
+          <p>¿Borrar este perfil, con su progreso y sus ritmos? No se puede deshacer.</p>
+          <button id="p-delete-no" class="go">Conservar</button>
+          <button id="p-delete-yes">Borrar</button>
+        </div>
+        <h3>Llevarlo a otro ordenador</h3>
+        <p class="soft">
+          Exportar guarda un archivo con el progreso y los ritmos. Ábrelo con Importar en el otro ordenador:
+          si el perfil ya está allí, se combinan.
+        </p>
+        <div class="row spaced">
+          <button id="p-export">Exportar este perfil</button>
+          <button id="p-export-all">Exportar todos</button>
+          <button id="p-import">Importar</button>
+          <input id="p-file" type="file" accept=".json,application/json" hidden />
+        </div>
+        <p id="p-message" role="status"></p>
+        <div class="row spaced"><button id="p-close" class="go">Listo</button></div>
+      </div>
     </dialog>
 
     <dialog id="editor" aria-labelledby="e-title">

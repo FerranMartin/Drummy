@@ -3,6 +3,9 @@
 import { PIECES } from './pieces.js';
 import { SIXTEENTHS, TRIPLETS, isHit, removeSpaces, stepsOf } from './pattern.js';
 
+export const MIN_BPM = 40;
+export const MAX_BPM = 180;
+
 // Lo que vale una lección de un camino si no dice otra cosa
 const PATH_DEFAULTS = { mode: 'play', barCount: 4, goal: 75 };
 
@@ -33,7 +36,10 @@ export function lessonProblems(lesson) {
 
   check(VALID_ID.test(lesson.id), 'el id solo puede llevar minúsculas sin acentos, números y guiones');
   for (const field of ['name', 'tip', 'count']) check(lesson[field], `falta "${field}"`);
-  check(lesson.bpm >= 40 && lesson.bpm <= 180, '"bpm" tiene que estar entre 40 y 180');
+  check(
+    lesson.bpm >= MIN_BPM && lesson.bpm <= MAX_BPM,
+    `"bpm" tiene que estar entre ${MIN_BPM} y ${MAX_BPM}`,
+  );
 
   if (lesson.kind === 'path') {
     check(['play', 'wait'].includes(lesson.mode), '"mode" tiene que ser "play" o "wait"');

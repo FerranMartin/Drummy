@@ -1,7 +1,7 @@
 // Tocar con el teclado del ordenador.
 import { isCalibrating } from '../audio/calibration.js';
 import { handleHit, run, stopRun } from '../game.js';
-import { prefs } from '../prefs.js';
+import { settings } from '../settings.js';
 import { screen } from '../router.js';
 import { pressMainButton } from '../ui/cards.js';
 import { isDialogOpen } from '../ui/dom.js';
@@ -9,7 +9,7 @@ import { isEditorOpen, isRecording } from '../ui/editor.js';
 import { isLearning, learnKey } from '../ui/settings.js';
 
 const isPlaying = () => Boolean(run) || isCalibrating() || isRecording();
-const pieceForKey = (code) => prefs.keys.findIndex(([keyCode]) => keyCode === code);
+const pieceForKey = (code) => settings.keys.findIndex(([keyCode]) => keyCode === code);
 
 document.addEventListener('keydown', (event) => {
   if (isLearning('key')) {

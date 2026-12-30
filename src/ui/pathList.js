@@ -1,7 +1,8 @@
 // La columna de la izquierda: las lecciones del camino. En una lección suelta no aparece.
 import { countPassed, isUnlocked } from '../core/path.js';
 import { pathOf } from '../library.js';
-import { currentLesson, prefs } from '../prefs.js';
+import { currentLesson } from '../currentLesson.js';
+import { profile } from '../profiles.js';
 import { lessonUrl } from '../router.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
@@ -14,7 +15,7 @@ function render() {
   if (!path) return;
 
   const { name, lessons } = path;
-  const done = countPassed(lessons, prefs.passed);
+  const done = countPassed(lessons, profile.passed);
   $('lessons').innerHTML = `
     <h2>${name}</h2>
     <div class="path-bar" role="img" aria-label="${done} de ${lessons.length} lecciones superadas">
@@ -26,9 +27,9 @@ function render() {
 
 function item(lessons, i, isCurrent) {
   const { id, name } = lessons[i];
-  const passed = Boolean(prefs.passed[id]);
+  const passed = Boolean(profile.passed[id]);
   // La que está abierta nunca sale bloqueada: se puede llegar a ella con un enlace
-  const locked = !isCurrent && !isUnlocked(lessons, i, prefs.passed);
+  const locked = !isCurrent && !isUnlocked(lessons, i, profile.passed);
   const state = passed ? 'superada' : locked ? 'bloqueada' : 'pendiente';
   const content = `
     <span class="dot" aria-hidden="true">${passed ? '✓' : i + 1}</span>

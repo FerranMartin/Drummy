@@ -4,7 +4,7 @@ import { BEATS_PER_BAR } from '../core/notes.js';
 import { COUNT_IN_BEATS } from '../core/run.js';
 import { MAX_WINDOW, PERFECT_WINDOW } from '../core/scoring.js';
 import { effects, handleHit, idleView, run } from '../game.js';
-import { prefs } from '../prefs.js';
+import { settings } from '../settings.js';
 import { $ } from '../ui/dom.js';
 import { createBackdrop } from './backdrop.js';
 import { clamp01, laneOffset, laneX, layout, project, trackX, updateLayout } from './layout.js';
@@ -34,7 +34,7 @@ export function drawScene(now) {
   const view = run || idleView;
   const lookahead = BEATS_VISIBLE * view.beat;
   // Con retardo calibrado, las notas también bajan más tarde
-  const time = view.time - (run?.mode === 'play' ? prefs.delayMs / 1000 : 0);
+  const time = view.time - (run?.mode === 'play' ? settings.delayMs / 1000 : 0);
 
   ctx.drawImage(backdrop, 0, 0, layout.width, layout.height);
   drawBeatLines(ctx, view, time, lookahead);
@@ -123,12 +123,12 @@ function drawKeyLabels(ctx) {
   for (let lane = 0; lane < LANE_COUNT; lane++) {
     const x = laneX(lane);
     fillPill(ctx, x - keyWidth / 2, y - 13, keyWidth, 28, COLORS.cream);
-    drawText(ctx, prefs.keys[lane][1].slice(0, 3), x, y + 2, { size: 16, color: '#3b0d18' });
+    drawText(ctx, settings.keys[lane][1].slice(0, 3), x, y + 2, { size: 16, color: '#3b0d18' });
     drawText(ctx, PIECES[lane].name, x, y + 28, { size: 13, weight: 600, color: COLORS.pink });
   }
   const kickY = Math.min(height - 44, y + 58);
   fillPill(ctx, centerX - 90, kickY - 13, 180, 26, COLORS.orange);
-  drawText(ctx, 'Bombo: ' + prefs.keys[KICK][1], centerX, kickY + 1, { size: 14, color: COLORS.dark });
+  drawText(ctx, 'Bombo: ' + settings.keys[KICK][1], centerX, kickY + 1, { size: 14, color: COLORS.dark });
 }
 
 // Barra inferior: dónde cayeron los últimos golpes, de pronto a tarde

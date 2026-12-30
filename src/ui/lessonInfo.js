@@ -1,7 +1,8 @@
 // La explicación de la lección abierta, a la derecha.
 import { markAsPassed } from '../actions.js';
 import { lessonAfter } from '../library.js';
-import { currentLesson, prefs } from '../prefs.js';
+import { currentLesson } from '../currentLesson.js';
+import { profile } from '../profiles.js';
 import { openLesson } from '../router.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
@@ -12,7 +13,7 @@ function render() {
   $('ltip').textContent = lesson.tip;
   $('lcount').textContent = lesson.count;
   $('edit').textContent = lesson.kind === 'own' ? 'Editar ritmo' : 'Crear mi versión';
-  $('skip').hidden = lesson.kind !== 'path' || Boolean(prefs.passed[lesson.id]);
+  $('skip').hidden = lesson.kind !== 'path' || Boolean(profile.passed[lesson.id]);
 }
 
 $('skip').onclick = () => {

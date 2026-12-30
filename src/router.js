@@ -4,7 +4,7 @@
 import { loadLesson } from './actions.js';
 import { stopRun } from './game.js';
 import { findLesson } from './library.js';
-import { currentLesson } from './prefs.js';
+import { currentLesson } from './currentLesson.js';
 import { emit } from './events.js';
 import { $ } from './ui/dom.js';
 

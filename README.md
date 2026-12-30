@@ -37,10 +37,12 @@ src/
   styles/      Estilos, un archivo por zona
   router.js    Qué pantalla se ve: la biblioteca (#/) o una lección (#/leccion/<id>)
   library.js   El catálogo: junta caminos, lecciones sueltas y ritmos propios
-  rhythms.js   Los ritmos creados con el editor
+  profiles.js  Los perfiles guardados y cuál está abierto
+  rhythms.js   Los ritmos creados con el editor, dentro del perfil
   game.js      Dirige la partida: une reglas y audio
   events.js    Avisos de la partida a la interfaz
-  prefs.js     Preferencias y progreso
+  currentLesson.js  La lección abierta: tempo, duración y modo
+  settings.js  Ajustes del ordenador y la batería, comunes a todos los perfiles
   migrate.js   Convierte lo guardado por versiones anteriores
 tests/
 ```
@@ -105,4 +107,10 @@ Para superarla hay que tocarla, como mínimo, al `bpm` de la lección.
 
 El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por golpe. «Crear mi versión», dentro de una lección, abre una copia para cambiarla. «Grabar» funciona como un pedal de loop: da cuatro clics de entrada y escribe en la casilla más cercana cada golpe que toques, vuelta tras vuelta.
 
-Tus ritmos se guardan en el navegador (`localStorage`), así que no pasan a otro navegador ni a otro ordenador.
+## Perfiles y copias
+
+Cada perfil guarda su progreso, sus récords, su tempo por lección y sus ritmos. Las teclas, los pads y el retardo son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
+
+Todo se guarda en el navegador (`localStorage`), así que se pierde si se borran los datos del sitio. Desde la ventana de perfiles se exporta a un archivo y se importa en otro ordenador. Al importar un perfil que ya existe se combinan los dos: queda lo superado en cualquiera, el mejor récord y todos los ritmos.
+
+Los datos de un perfil están en `src/core/profile.js`. Si añades un campo, ponlo en `createProfile` y compruébalo en `restoreProfile`: lo que no se comprueba ahí se descarta al leerlo.

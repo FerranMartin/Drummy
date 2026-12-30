@@ -7,7 +7,9 @@ import * as rules from './core/run.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './audio/engine.js';
 import { playClick, playPiece } from './audio/sounds.js';
 import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
-import { currentBarCount, currentBpm, currentLesson, prefs, savePrefs } from './prefs.js';
+import { currentBarCount, currentBpm, currentLesson } from './currentLesson.js';
+import { profile, saveProfile } from './profiles.js';
+import { settings } from './settings.js';
 import { emit } from './events.js';
 
 export let run = null; // partida en marcha, o null
@@ -82,15 +84,15 @@ function finishRun() {
 function checkLesson(result) {
   result.passedLesson = passesLesson(currentLesson(), result, currentBpm());
   if (!result.passedLesson) return;
-  prefs.passed[prefs.lesson] = true;
-  savePrefs();
+  profile.passed[profile.lesson] = true;
+  saveProfile();
   emit('best');
 }
 
 function saveBest(accuracy) {
-  if (!isNewBest(prefs.best[prefs.lesson], accuracy, currentBpm())) return;
-  prefs.best[prefs.lesson] = [accuracy, currentBpm()];
-  savePrefs();
+  if (!isNewBest(profile.best[profile.lesson], accuracy, currentBpm())) return;
+  profile.best[profile.lesson] = [accuracy, currentBpm()];
+  saveProfile();
   emit('best');
 }
 
@@ -101,7 +103,7 @@ function scheduleSounds() {
 
   while (nextBeat < run.barCount * BEATS_PER_BAR && startAt + nextBeat * run.beat < horizon) {
     const isCountIn = nextBeat < 0;
-    if (isCountIn || prefs.metronome) {
+    if (isCountIn || profile.metronome) {
       playClick(startAt + nextBeat * run.beat, nextBeat % BEATS_PER_BAR === 0);
     }
     nextBeat++;
@@ -121,7 +123,7 @@ function scheduleSounds() {
 //   stamp     hora del golpe según el navegador, en ms
 //   source    'key', 'midi' o 'touch'
 export function handleHit(piece, velocity, stamp, source) {
-  if (source === 'midi' ? prefs.soundOnMidi : prefs.soundOnKeys) {
+  if (source === 'midi' ? settings.soundOnMidi : settings.soundOnKeys) {
     ensureAudio();
     playPiece(piece, 0, 0.25 + 0.75 * velocity);
   }
@@ -133,7 +135,7 @@ export function handleHit(piece, velocity, stamp, source) {
   } else if (run?.mode === 'wait') {
     showOutcome(rules.hitStep(run, piece));
   } else if (run?.mode === 'play') {
-    const outcome = rules.hitInTime(run, piece, toAudioTime(stamp) - startAt - prefs.delayMs / 1000);
+    const outcome = rules.hitInTime(run, piece, toAudioTime(stamp) - startAt - settings.delayMs / 1000);
     if (outcome && outcome.result !== EXTRA) addCapped(effects.marks, { error: outcome.error }, 16);
     showOutcome(outcome);
   }
@@ -168,7 +170,7 @@ export function updateRun(now) {
     if (run.mode === 'demo') {
       for (const piece of rules.playDueNotes(run)) effects.lastHitAt[piece] = now;
     } else {
-      rules.collectMisses(run, run.time - prefs.delayMs / 1000).forEach(showOutcome);
+      rules.collectMisses(run, run.time - settings.delayMs / 1000).forEach(showOutcome);
     }
   }
 

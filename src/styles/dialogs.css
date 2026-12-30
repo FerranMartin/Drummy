@@ -40,3 +40,7 @@ dialog h3 {
   flex: 1;
   width: auto;
 }
+/* Una pregunta con sus botones al lado */
+.foot p {
+  flex: 1 1 220px;
+}

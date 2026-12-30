@@ -14,6 +14,7 @@ import './ui/lessonInfo.js';
 import './ui/kit.js';
 import './ui/controls.js';
 import './ui/settings.js';
+import { askWhoPlays } from './ui/profiles.js';
 import { updateEditor } from './ui/editor.js';
 import './input/keyboard.js';
 import './input/midi.js';
@@ -27,6 +28,7 @@ function frame() {
 }
 
 startRouter(); // enseña la pantalla que diga la dirección
+askWhoPlays();
 frame();
 
 // Mientras desarrollas, las erratas de content/ salen en la consola al guardar

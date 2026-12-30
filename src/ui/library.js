@@ -1,7 +1,7 @@
 // La pantalla principal: los caminos, tus ritmos y las lecciones sueltas.
 import { countPassed, lessonToContinue } from '../core/path.js';
 import { paths, singles } from '../library.js';
-import { prefs } from '../prefs.js';
+import { profile } from '../profiles.js';
 import { ownLessons } from '../rhythms.js';
 import { lessonUrl, screen } from '../router.js';
 import { on } from '../events.js';
@@ -22,10 +22,10 @@ function render() {
 }
 
 function pathCard({ name, description, lessons }) {
-  const done = countPassed(lessons, prefs.passed);
+  const done = countPassed(lessons, profile.passed);
   const complete = done === lessons.length;
-  const next = lessonToContinue(lessons, prefs.passed);
-  const steps = lessons.map(({ id }) => `<i class="${prefs.passed[id] ? 'done' : ''}"></i>`).join('');
+  const next = lessonToContinue(lessons, profile.passed);
+  const steps = lessons.map(({ id }) => `<i class="${profile.passed[id] ? 'done' : ''}"></i>`).join('');
   return `
     <article class="path-card">
       <h3>${name}</h3>
@@ -42,7 +42,7 @@ function pathCard({ name, description, lessons }) {
 }
 
 function lessonCard({ id, name, bpm, bars }) {
-  const best = prefs.best[id];
+  const best = profile.best[id];
   const record = best ? `Récord: ${Number(best[0])} % a ${Number(best[1])}` : '';
   return `
     <a class="lesson-card" href="${lessonUrl(id)}">

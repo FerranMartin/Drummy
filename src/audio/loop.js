@@ -3,7 +3,8 @@
 import { PIECES } from '../core/pieces.js';
 import { nearestStep } from '../core/record.js';
 import { hasHit } from '../core/rhythm.js';
-import { prefs } from '../prefs.js';
+import { profile } from '../profiles.js';
+import { settings } from '../settings.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './engine.js';
 import { playClick, playPiece } from './sounds.js';
 
@@ -57,7 +58,7 @@ function scheduleStep() {
   const current = upcomingStep();
   const { time, duration, bar, step, stepsPerBeat } = current;
 
-  if (prefs.metronome && step % stepsPerBeat === 0) playClick(time, step === 0);
+  if (profile.metronome && step % stepsPerBeat === 0) playClick(time, step === 0);
   PIECES.forEach(({ id }, piece) => {
     if (hasHit(bars[bar], id, step) && !loop.muted.has(piece)) playPiece(piece, time);
   });
@@ -95,7 +96,7 @@ export function loopPosition(now) {
 export function placeHit(piece, stamp) {
   if (!loop) return null;
   syncClock();
-  const time = toAudioTime(stamp) - prefs.delayMs / 1000;
+  const time = toAudioTime(stamp) - settings.delayMs / 1000;
   const played = loop.timeline.filter((entry) => entry.step !== undefined);
   const upcoming = loop.countInLeft > 0 ? [] : [upcomingStep()];
   const place = nearestStep([...played, ...upcoming], time);

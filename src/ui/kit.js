@@ -1,7 +1,7 @@
 // El dibujo de la batería vista desde el asiento.
 import { KICK, PIECES, pieceIndex } from '../core/pieces.js';
 import { handleHit } from '../game.js';
-import { currentLesson } from '../prefs.js';
+import { currentLesson } from '../currentLesson.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 

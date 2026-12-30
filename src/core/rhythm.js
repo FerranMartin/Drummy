@@ -4,6 +4,7 @@
 // Un patrón es { steps, bars }:
 //   steps  pasos por compás: 16 (semicorcheas) o 12 (tresillos)
 //   bars   compases, en el formato de pattern.js, sin espacios
+import { MAX_BPM, MIN_BPM } from './lesson.js';
 import { SIXTEENTHS, TRIPLETS, isHit, mapRows, stepsOf } from './pattern.js';
 import { PIECES } from './pieces.js';
 
@@ -73,10 +74,11 @@ export const compactBars = (bars) =>
 
 export const cleanName = (name) => name.trim().slice(0, MAX_NAME) || 'Mi ritmo';
 
-// ¿Se puede tocar? Protege la app de datos guardados rotos.
+// ¿Se puede tocar? Protege la app de datos guardados rotos y de copias manipuladas.
 export function isValidRhythm(rhythm) {
   const { id, name, bpm, bars } = rhythm ?? {};
-  if (typeof id !== 'string' || typeof name !== 'string' || !Number.isFinite(bpm)) return false;
+  if (!/^mio-[a-z0-9-]+$/.test(id) || typeof name !== 'string') return false;
+  if (!(bpm >= MIN_BPM && bpm <= MAX_BPM)) return false;
   if (!Array.isArray(bars) || bars.length < 1 || bars.length > MAX_BARS) return false;
   if (!bars.every((bar) => bar && typeof bar === 'object')) return false;
   const steps = stepsOf(bars);

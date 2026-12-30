@@ -1,20 +1,6 @@
-// Los ritmos creados con el editor. Se guardan en el navegador.
+// Los ritmos creados con el editor. Son del perfil abierto y se guardan con él.
 import { TRIPLETS, stepsOf } from './core/pattern.js';
-import { isValidRhythm } from './core/rhythm.js';
-import { readItem, writeItem } from './storage.js';
-
-const STORAGE_KEY = 'drummy.rhythms.v1';
-
-export function parseRhythms(json) {
-  try {
-    const list = JSON.parse(json || '[]');
-    return Array.isArray(list) ? list.filter(isValidRhythm) : [];
-  } catch {
-    return [];
-  }
-}
-
-let rhythms = parseRhythms(readItem(STORAGE_KEY)); // [{ id, name, bpm, bars }]
+import { profile, saveProfile } from './profiles.js';
 
 // Un ritmo propio se toca como una lección más
 function toLesson(rhythm) {
@@ -28,17 +14,37 @@ function toLesson(rhythm) {
   };
 }
 
-export const ownLessons = () => rhythms.map(toLesson);
+export const ownLessons = () => profile.rhythms.map(toLesson);
 
 // Las dos devuelven si se ha podido guardar en el navegador
 export function saveRhythm(rhythm) {
-  const exists = rhythms.some(({ id }) => id === rhythm.id);
-  return store(exists ? rhythms.map((old) => (old.id === rhythm.id ? rhythm : old)) : [...rhythms, rhythm]);
-}
-export const deleteRhythm = (id) => store(rhythms.filter((rhythm) => rhythm.id !== id));
-
-function store(list) {
-  const saved = writeItem(STORAGE_KEY, list);
-  if (saved) rhythms = list;
+  const { rhythms } = profile;
+  const previous = rhythms.find(({ id }) => id === rhythm.id);
+  const saved = store(
+    previous ? rhythms.map((old) => (old === previous ? rhythm : old)) : [...rhythms, rhythm],
+  );
+  // El récord era de otro patrón. Si solo cambian el nombre o el tempo, se conserva.
+  const samePattern = previous && JSON.stringify(previous.bars) === JSON.stringify(rhythm.bars);
+  if (saved) forgetProgress(rhythm.id, { keepBest: samePattern });
   return saved;
+}
+
+export function deleteRhythm(id) {
+  const saved = store(profile.rhythms.filter((rhythm) => rhythm.id !== id));
+  if (saved) forgetProgress(id);
+  return saved;
+}
+
+function store(rhythms) {
+  const before = profile.rhythms;
+  profile.rhythms = rhythms;
+  if (saveProfile()) return true;
+  profile.rhythms = before;
+  return false;
+}
+
+function forgetProgress(id, { keepBest = false } = {}) {
+  delete profile.tempos[id];
+  if (!keepBest) delete profile.best[id];
+  saveProfile();
 }

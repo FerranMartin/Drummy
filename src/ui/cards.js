@@ -14,7 +14,8 @@ import {
 import { setBpm, setMode } from '../actions.js';
 import { startRun } from '../game.js';
 import { lessonAfter, pathAfter, pathOf } from '../library.js';
-import { MAX_BPM, MIN_BPM, currentBpm, currentLesson, currentMode } from '../prefs.js';
+import { MAX_BPM, MIN_BPM } from '../core/lesson.js';
+import { currentBpm, currentLesson, currentMode } from '../currentLesson.js';
 import { openLesson, openLibrary } from '../router.js';
 import { on } from '../events.js';
 import { $, escapeHtml } from './dom.js';

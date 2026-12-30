@@ -3,7 +3,7 @@ import { BEATS_PER_BAR } from '../core/notes.js';
 import { COUNT_IN_BEATS } from '../core/run.js';
 import { accuracyOf } from '../core/scoring.js';
 import { run } from '../game.js';
-import { currentBpm } from '../prefs.js';
+import { currentBpm } from '../currentLesson.js';
 import { on } from '../events.js';
 import { $ } from './dom.js';
 

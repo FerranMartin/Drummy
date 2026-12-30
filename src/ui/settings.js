@@ -3,7 +3,7 @@ import { PIECES } from '../core/pieces.js';
 import { assignKey, assignNote, defaultKeys, defaultMidi } from '../core/mapping.js';
 import { cancelCalibration, isCalibrating, startCalibration } from '../audio/calibration.js';
 import { stopRun } from '../game.js';
-import { prefs, savePrefs } from '../prefs.js';
+import { saveSettings, settings } from '../settings.js';
 import { $ } from './dom.js';
 
 /* ---------- Asignar teclas y pads ---------- */
@@ -16,19 +16,19 @@ export function learnKey(event) {
   if (event.code !== 'Escape') {
     let label = event.key.length === 1 ? event.key.toUpperCase() : event.key;
     if (event.code === 'Space') label = 'Espacio';
-    prefs.keys = assignKey(prefs.keys, learning.piece, event.code, label);
+    settings.keys = assignKey(settings.keys, learning.piece, event.code, label);
   }
   finishLearning();
 }
 
 export function learnNote(note) {
-  prefs.midi = assignNote(prefs.midi, learning.piece, note);
+  settings.midi = assignNote(settings.midi, learning.piece, note);
   finishLearning();
 }
 
 function finishLearning() {
   learning = null;
-  savePrefs();
+  saveSettings();
   render();
 }
 
@@ -41,13 +41,13 @@ function render() {
   );
   $('map').innerHTML = '<b>Pieza</b><b>Tecla</b><b>Notas MIDI</b>' + rows.join('');
   PIECES.forEach((_, i) => {
-    setupButton('mk-' + i, i, 'key', prefs.keys[i][1], 'Pulsa…');
-    setupButton('mm-' + i, i, 'midi', prefs.midi[i].join(', ') || 'Ninguna', 'Golpea…');
+    setupButton('mk-' + i, i, 'key', settings.keys[i][1], 'Pulsa…');
+    setupButton('mm-' + i, i, 'midi', settings.midi[i].join(', ') || 'Ninguna', 'Golpea…');
   });
-  $('lag').value = prefs.delayMs;
-  $('lago').textContent = prefs.delayMs + ' ms';
-  $('sndk').checked = prefs.soundOnKeys;
-  $('sndm').checked = prefs.soundOnMidi;
+  $('lag').value = settings.delayMs;
+  $('lago').textContent = settings.delayMs + ' ms';
+  $('sndk').checked = settings.soundOnKeys;
+  $('sndm').checked = settings.soundOnMidi;
 }
 
 function setupButton(id, piece, kind, value, prompt) {
@@ -66,8 +66,8 @@ function setupButton(id, piece, kind, value, prompt) {
 /* ---------- Retardo ---------- */
 
 function setDelay(ms) {
-  prefs.delayMs = Math.max(-100, Math.min(300, ms));
-  savePrefs();
+  settings.delayMs = Math.max(-100, Math.min(300, ms));
+  saveSettings();
   render();
 }
 
@@ -96,15 +96,15 @@ $('dlg').onclose = () => {
   $('cal').textContent = 'Calibrar';
 };
 $('reset').onclick = () => {
-  prefs.keys = defaultKeys();
-  prefs.midi = defaultMidi();
+  settings.keys = defaultKeys();
+  settings.midi = defaultMidi();
   finishLearning();
 };
 $('sndk').onchange = (event) => {
-  prefs.soundOnKeys = event.target.checked;
-  savePrefs();
+  settings.soundOnKeys = event.target.checked;
+  saveSettings();
 };
 $('sndm').onchange = (event) => {
-  prefs.soundOnMidi = event.target.checked;
-  savePrefs();
+  settings.soundOnMidi = event.target.checked;
+  saveSettings();
 };

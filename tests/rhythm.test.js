@@ -15,7 +15,6 @@ import {
   setHit,
 } from '../src/core/rhythm.js';
 import { singles } from '../src/library.js';
-import { parseRhythms } from '../src/rhythms.js';
 
 const withBar = (bar, steps = 16) => ({ steps, bars: [bar] });
 
@@ -90,23 +89,24 @@ describe('guardar', () => {
   const good = { id: 'mio-1', name: 'Uno', bpm: 80, bars: [{}, { caja: 'x...........' }] };
 
   test('las lecciones de la app se pueden copiar', () => {
-    for (const lesson of singles) expect(isValidRhythm(lesson)).toBe(true);
+    for (const lesson of singles) expect(isValidRhythm({ ...lesson, id: 'mio-1' })).toBe(true);
     expect(patternOf(good).steps).toBe(12);
   });
 
-  test('descarta los ritmos rotos y conserva los buenos', () => {
+  test('reconoce los ritmos rotos', () => {
     const broken = [
       null,
       { ...good, bpm: 'rápido' },
+      { ...good, bpm: 100000 },
+      { ...good, id: '"><script>' },
       { ...good, bars: [] },
       { ...good, bars: [{}] },
       { ...good, bars: [{ gong: 'x...........' }] },
       { ...good, bars: [{ caja: 'x..' }] },
       { ...good, bars: [{ caja: 'x...........' }, { caja: 'x...............' }] },
     ];
-    expect(parseRhythms(JSON.stringify([...broken, good]))).toEqual([good]);
-    expect(parseRhythms('{mal')).toEqual([]);
-    expect(parseRhythms('{}')).toEqual([]);
+    for (const rhythm of broken) expect(isValidRhythm(rhythm)).toBe(false);
+    expect(isValidRhythm(good)).toBe(true);
   });
 
   test('limpia filas vacías y nombres', () => {
