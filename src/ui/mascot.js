@@ -1,4 +1,4 @@
-// El tambor del logo, al fondo de la pista: toca al tempo y pone cara según cómo va.
+// El tambor del logo, en la cabecera: toca al tempo y pone cara según cómo va.
 import { START_MOOD, bounce, nextMood, stickLift } from '../core/mascot.js';
 import { accuracyOf, isCleanRun } from '../core/scoring.js';
 import { run } from '../game.js';
@@ -15,18 +15,17 @@ let lastFrame = 0;
 
 /* ---------- Dibujo ---------- */
 
-// Los mismos trazos que public/logo.svg, por partes para poder moverlas. Las baquetas
-// son de madera: en blanco no se verían al pasar por encima del parche.
+// Los mismos trazos que public/logo.svg, por partes para poder moverlas
 const stick = (id, mirror) => `
-  <g id="${id}" fill="#e3a75c"><g ${mirror ? 'transform="matrix(-1 0 0 1 512 0)"' : ''}>
+  <g id="${id}"><g ${mirror ? 'transform="matrix(-1 0 0 1 512 0)"' : ''}>
     <path d="M80.3 304.6L141.5 99.1L122.5 92.9L51.7 295.4Z" />
     <circle cx="66" cy="300" r="15" />
     <ellipse cx="132" cy="96" rx="30" ry="20.4" transform="rotate(-72.1 132 96)" />
   </g></g>`;
 
-$('mascot').innerHTML = `
+$('logo').innerHTML = `
+  <rect width="512" height="512" rx="116" fill="#ff6b3d" />
   <g id="m-body">
-    <path class="halo" d="M96 212C96 100 416 100 416 212V384C416 426 338 458 256 458S96 426 96 384Z" />
     <path fill="#5c1a29" d="M108 208V372C108 414 174 446 256 446S404 414 404 372V208Z" />
     <circle cx="198" cy="322" r="25" />
     <circle cx="314" cy="322" r="25" />

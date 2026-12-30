@@ -33,22 +33,6 @@ canvas {
   height: 100%;
   touch-action: none;
 }
-/* De pie al fondo de la pista, que empieza al 15 % de la altura */
-#mascot {
-  position: absolute;
-  top: 1.5%;
-  left: 50%;
-  height: 16%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  fill: #fbf1df;
-}
-#mascot .halo {
-  fill: #ff6b3d;
-  stroke: #ff6b3d;
-  stroke-width: 26;
-  stroke-linejoin: round;
-}
 #hud {
   position: absolute;
   inset: 14px 18px auto;

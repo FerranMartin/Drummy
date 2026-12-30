@@ -24,10 +24,8 @@ import './input/midi.js';
 function frame() {
   const now = performance.now();
   updateRun(now);
-  if (screen === 'lesson') {
-    drawScene(now);
-    updateMascot(now);
-  }
+  if (screen === 'lesson') drawScene(now);
+  updateMascot(now);
   updateEditor(now);
   requestAnimationFrame(frame);
 }
