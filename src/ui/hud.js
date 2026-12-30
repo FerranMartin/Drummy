@@ -12,7 +12,7 @@ function refreshScore() {
   let accuracy = '–';
   if (run?.mode === 'demo') accuracy = t('hud.listen');
   else if (run?.mode === 'play' && accuracyOf(run.counts) !== null) accuracy = accuracyOf(run.counts) + ' %';
-  $('acc').textContent = accuracy;
+  $('accuracy').textContent = accuracy;
   $('combo').textContent = run?.combo || 0;
 }
 
@@ -26,6 +26,6 @@ function progressText() {
   return t('hud.ready', { n: Math.min(COUNT_IN_BEATS, Math.max(1, count)) });
 }
 
-on('progress', () => ($('barn').textContent = progressText()));
-on('idle', () => ($('barn').textContent = t('hud.bpm', { bpm: currentBpm() })));
+on('progress', () => ($('barProgress').textContent = progressText()));
+on('idle', () => ($('barProgress').textContent = t('hud.bpm', { bpm: currentBpm() })));
 for (const event of ['idle', 'start', 'score', 'finish']) on(event, refreshScore);

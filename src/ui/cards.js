@@ -27,7 +27,7 @@ function showIntro() {
   const explanation = t(currentMode() === 'wait' ? 'intro.wait' : 'intro.play');
   const lesson = currentLesson();
   const inPath = lesson.kind === 'path';
-  $('over').innerHTML = `
+  $('cards').innerHTML = `
     <div class="card intro">
       ${inPath ? `<p>${lessonPosition(lesson)}</p>` : ''}
       <h2>${escapeHtml(lesson.name)}</h2>
@@ -38,7 +38,7 @@ function showIntro() {
         <button id="o-demo">${t('intro.listenFirst')}</button>
       </div>
     </div>`;
-  $('over').hidden = false;
+  $('cards').hidden = false;
   $('o-go').onclick = () => startRun(currentMode());
   $('o-demo').onclick = () => startRun('demo');
 }
@@ -57,7 +57,7 @@ function goalText(lesson) {
 }
 
 // Pulsa el botón destacado de la tarjeta (Empezar, Repetir...)
-export const pressMainButton = () => $('over').querySelector('.go')?.click();
+export const pressMainButton = () => $('cards').querySelector('.go')?.click();
 
 /* ---------- Resultados ---------- */
 
@@ -106,7 +106,7 @@ function showResults(result) {
   const buttons = summary.actions.map(
     (id, i) => `<button id="r-${id}"${i === 0 ? ' class="go"' : ''}>${ACTIONS[id].label()}</button>`,
   );
-  $('over').innerHTML = `
+  $('cards').innerHTML = `
     <div class="card">
       <h2>${summary.title}</h2>
       <div class="big">${summary.score}</div>
@@ -114,7 +114,7 @@ function showResults(result) {
       <p>${summary.message}</p>
       <div class="row">${buttons.join('')}</div>
     </div>`;
-  $('over').hidden = false;
+  $('cards').hidden = false;
   for (const id of summary.actions) $('r-' + id).onclick = ACTIONS[id].run;
 }
 
@@ -212,5 +212,5 @@ function actionsFor(accuracy) {
 }
 
 on('idle', showIntro);
-on('start', () => ($('over').hidden = true));
+on('start', () => ($('cards').hidden = true));
 on('finish', showResults);

@@ -11,19 +11,19 @@ import { $ } from './dom.js';
 function render() {
   const current = currentLesson();
   const path = pathOf(current);
-  $('lessons').hidden = !path;
-  $('player').classList.toggle('in-path', Boolean(path));
+  $('pathList').hidden = !path;
+  $('lesson').classList.toggle('in-path', Boolean(path));
   if (!path) return;
 
   const { name, lessons } = path;
   const done = countPassed(lessons, profile.passed);
-  $('lessons').innerHTML = `
+  $('pathList').innerHTML = `
     <h2>${name}</h2>
     <div class="path-bar" role="img" aria-label="${t('path.progress', { done, total: lessons.length })}">
       <i style="width: ${(100 * done) / lessons.length}%"></i>
     </div>
     <ol>${lessons.map((lesson, i) => item(lessons, i, lesson === current)).join('')}</ol>`;
-  $('lessons').querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('pathList').querySelector('[aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function item(lessons, i, isCurrent) {

@@ -39,7 +39,7 @@
         </section>
         <section id="l-own">
           <h2 data-i18n="library.own"></h2>
-          <div id="l-own-list" class="cards"></div>
+          <div id="l-own-list" class="lesson-grid"></div>
         </section>
         <section>
           <h2 data-i18n="library.singles"></h2>
@@ -53,17 +53,17 @@
       </main>
 
       <!-- Pantalla para tocar una lección -->
-      <div id="player" hidden>
+      <div id="lesson" hidden>
         <!-- Las lecciones del camino. Lo rellena src/ui/pathList.js -->
-        <nav id="lessons" data-i18n-label="path.lessons"></nav>
+        <nav id="pathList" data-i18n-label="path.lessons"></nav>
 
         <main>
           <div id="stage">
             <canvas id="cv" data-i18n-label="stage.track"></canvas>
             <div id="hud">
               <div>
-                <div class="big" id="acc">–</div>
-                <p id="barn"></p>
+                <div class="big" id="accuracy">–</div>
+                <p id="barProgress"></p>
               </div>
               <div>
                 <div class="big" id="combo">0</div>
@@ -71,10 +71,10 @@
               </div>
             </div>
             <!-- Tarjeta de inicio y de resultados -->
-            <div id="over"></div>
+            <div id="cards"></div>
           </div>
 
-          <div id="bar" class="row">
+          <div id="controls" class="row">
             <button id="play" class="go"></button>
             <button id="demo" data-i18n="controls.listen"></button>
             <div class="tempo">

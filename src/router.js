@@ -36,7 +36,7 @@ export function showCurrent() {
   screen = lesson ? 'lesson' : 'library'; // una lección que no existe lleva a la biblioteca
   document.body.dataset.screen = screen;
   $('library').hidden = Boolean(lesson);
-  $('player').hidden = !lesson;
+  $('lesson').hidden = !lesson;
   if (lesson) loadLesson(id);
   else stopRun();
   document.title = lesson ? `${currentLesson().name} · ${t('app.name')}` : t('app.name');

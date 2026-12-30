@@ -17,7 +17,8 @@ function render() {
   $('l-own-list').innerHTML = own.map(lessonCard).join('');
   $('l-singles').innerHTML = groupsOf(getSingles())
     .map(
-      ([group, lessons]) => `<h3>${group}</h3><div class="cards">${lessons.map(lessonCard).join('')}</div>`,
+      ([group, lessons]) =>
+        `<h3>${group}</h3><div class="lesson-grid">${lessons.map(lessonCard).join('')}</div>`,
     )
     .join('');
 }
