@@ -34,5 +34,3 @@ export const removeSpaces = (bars) => bars.map((bar) => mapRows(bar, (row) => ro
 
 // Pasos por compás. Todas las filas de una lección tienen los mismos.
 export const stepsOf = (bars) => bars.flatMap((bar) => Object.values(bar))[0]?.length ?? SIXTEENTHS;
-
-export const usedPieces = (bars) => new Set(bars.flatMap((bar) => Object.keys(bar)));

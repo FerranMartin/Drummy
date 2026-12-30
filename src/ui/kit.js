@@ -1,5 +1,5 @@
 // El dibujo de la batería vista desde el asiento.
-import { KICK, PIECES, pieceIndex } from '../core/pieces.js';
+import { KICK, PIECES, pieceIndex, piecesIn } from '../core/pieces.js';
 import { handleHit } from '../game.js';
 import { currentLesson } from '../currentLesson.js';
 import { pieceName } from '../i18n/index.js';
@@ -10,13 +10,13 @@ import { $ } from './dom.js';
 const KIT_ORDER = ['bombo', 'crash', 'ride', 'charles', 'caja', 'tom1', 'tom2', 'base'].map(pieceIndex);
 
 function renderKit() {
-  const used = new Set(currentLesson().bars.flatMap((bar) => Object.keys(bar)));
+  const used = piecesIn(currentLesson().bars);
   $('kit').innerHTML = KIT_ORDER.map((i) => {
     const piece = PIECES[i];
     const [x, y] = piece.kit;
     const isKick = i === KICK;
     return `
-      <g data-piece="${i}" class="${used.has(piece.id) ? '' : 'off'}">
+      <g data-piece="${i}" class="${used.includes(i) ? '' : 'off'}">
         ${isKick ? kickShape(piece) : piece.cymbal ? cymbalShape(piece) : drumShape(piece)}
         <text x="${x}" y="${y + (isKick ? 9 : 5)}"${isKick ? ' class="light"' : ''}>${pieceName(piece.id)}</text>
       </g>`;

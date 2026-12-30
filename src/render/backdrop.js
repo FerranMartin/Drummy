@@ -1,6 +1,5 @@
-// El fondo: telón, focos y pista. No cambia, así que se dibuja una vez y se reutiliza.
-import { LANE_COUNT } from '../core/pieces.js';
-import { layout, project, trackX } from './layout.js';
+// El fondo: telón, focos y pista. Se dibuja una vez por lección y se reutiliza.
+import { laneEdges, layout, project, trackX } from './layout.js';
 import { COLORS, fillPolygon } from './shapes.js';
 
 export function createBackdrop(pixelRatio) {
@@ -66,8 +65,8 @@ function paintTrack(ctx) {
   strip(floor, -1, 1);
 
   ctx.strokeStyle = '#ffffff1c';
-  for (let i = 1; i < LANE_COUNT; i++) {
-    const offset = -1 + (2 * i) / LANE_COUNT;
+  for (const piece of layout.lanes.slice(1)) {
+    const [offset] = laneEdges(piece);
     ctx.beginPath();
     ctx.moveTo(...at(far, offset));
     ctx.lineTo(...at(near, offset));

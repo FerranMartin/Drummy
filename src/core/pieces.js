@@ -7,6 +7,8 @@
 //   key     tecla por defecto: [código físico, texto que se muestra]
 //   midi    notas MIDI por defecto (estándar General MIDI más las habituales de Roland)
 //   kit     posición y tamaño en el dibujo de la batería: [x, y, radio]
+import { isHit } from './pattern.js';
+
 export const PIECES = [
   {
     id: 'crash',
@@ -75,9 +77,13 @@ export const PIECES = [
 ];
 
 export const KICK = 7; // índice del bombo en PIECES
-export const LANE_COUNT = 7; // carriles de la pista (todas las piezas menos el bombo)
+export const LANE_COUNT = 7; // carriles como mucho (todas las piezas menos el bombo)
 
 export const pieceIndex = (id) => PIECES.findIndex((piece) => piece.id === id);
+
+// Las piezas que se tocan en unos compases, de izquierda a derecha y con el bombo al final
+export const piecesIn = (bars) =>
+  PIECES.flatMap(({ id }, i) => (bars.some((bar) => [...(bar[id] ?? '')].some(isHit)) ? [i] : []));
 
 // Orden de partitura, de arriba abajo: platos, tambores y bombo. Lo usan el editor y la biblioteca.
 export const SCORE_ORDER = ['crash', 'ride', 'charles', 'tom1', 'tom2', 'caja', 'base', 'bombo'];
