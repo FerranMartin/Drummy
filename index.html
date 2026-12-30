@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Escuela de batería</title>
+    <meta
+      name="description"
+      content="Aprende a tocar la batería con el teclado o con una batería electrónica por USB."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Passion+One:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>Escuela de batería</h1>
+        <span id="midi" class="soft" role="status">Tocando con el teclado</span>
+        <button id="connect">Conectar batería USB</button>
+        <button id="setup">Ajustes</button>
+      </header>
+
+      <!-- La lista de ejercicios la rellena src/ui/lessons.js -->
+      <nav id="lessons" aria-label="Ejercicios"></nav>
+
+      <main>
+        <div id="stage">
+          <canvas id="cv" aria-label="Pista de notas"></canvas>
+          <div id="hud">
+            <div>
+              <div class="big" id="acc">–</div>
+              <p id="barn"></p>
+            </div>
+            <div>
+              <div class="big" id="combo">0</div>
+              <p>golpes seguidos</p>
+            </div>
+          </div>
+          <!-- Tarjeta de inicio y de resultados -->
+          <div id="over"></div>
+        </div>
+
+        <div id="bar" class="row">
+          <button id="play" class="go">Empezar</button>
+          <button id="demo">Escuchar</button>
+          <div class="tempo">
+            <button id="slower" aria-label="Más lento">−</button>
+            <input id="bpm" type="range" min="40" max="180" aria-label="Tempo" />
+            <button id="faster" aria-label="Más rápido">+</button>
+            <output id="bpmo"></output>
+          </div>
+          <div class="seg" role="group" aria-label="Modo">
+            <button id="m-play">Con ritmo</button>
+            <button id="m-wait">Paso a paso</button>
+          </div>
+          <select id="bars" aria-label="Duración">
+            <option value="4">4 compases</option>
+            <option value="8">8 compases</option>
+            <option value="16">16 compases</option>
+            <option value="32">32 compases</option>
+          </select>
+          <label class="ck"><input type="checkbox" id="click" />Metrónomo</label>
+        </div>
+      </main>
+
+      <aside id="side">
+        <div>
+          <h2 id="lname"></h2>
+          <p id="ltip"></p>
+          <p id="lcount" class="soft"></p>
+        </div>
+        <div>
+          <svg id="kit" viewBox="0 0 260 215" role="img" aria-label="La batería vista desde tu asiento"></svg>
+          <p class="soft">La batería vista desde tu asiento. Se iluminan las piezas de este ejercicio.</p>
+        </div>
+      </aside>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dt">
+      <h2 id="dt">Ajustes</h2>
+      <p class="soft">Pulsa una casilla y después la tecla, o golpea el pad, que quieras asignar.</p>
+      <div class="map" id="map"></div>
+      <div class="row spaced"><button id="reset">Restaurar asignación</button></div>
+
+      <h3>Retardo</h3>
+      <p class="soft">
+        Si te marca siempre tarde aunque vayas bien, calíbralo: escucha cuatro clics y toca cualquier pieza
+        con los doce siguientes. Con auriculares Bluetooth es imprescindible.
+      </p>
+      <div class="row">
+        <button id="cal">Calibrar</button>
+        <input id="lag" type="range" min="-100" max="300" aria-label="Retardo en milisegundos" />
+        <output id="lago"></output>
+      </div>
+
+      <h3>Sonido</h3>
+      <label class="ck"><input type="checkbox" id="sndk" />Sonar al tocar con el teclado</label>
+      <label class="ck"
+        ><input type="checkbox" id="sndm" />Sonar al tocar con la batería USB (déjalo apagado si ya suena
+        sola)</label
+      >
+      <div class="row spaced"><button id="close" class="go">Listo</button></div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

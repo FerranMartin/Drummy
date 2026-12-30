@@ -1,0 +1,46 @@
+// Tocar con el teclado del ordenador.
+import { isCalibrating } from '../audio/calibration.js';
+import { handleHit, run, stopRun } from '../game.js';
+import { prefs } from '../prefs.js';
+import { pressMainButton } from '../ui/cards.js';
+import { isLearning, isSettingsOpen, learnKey } from '../ui/settings.js';
+
+const isPlaying = () => Boolean(run) || isCalibrating();
+const pieceForKey = (code) => prefs.keys.findIndex(([keyCode]) => keyCode === code);
+
+document.addEventListener('keydown', (event) => {
+  if (isLearning('key')) {
+    event.preventDefault();
+    learnKey(event);
+    return;
+  }
+  if (isSettingsOpen() && !isCalibrating()) return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return; // atajos del navegador
+
+  if (event.code === 'Escape' && run) {
+    event.preventDefault();
+    stopRun();
+    return;
+  }
+
+  const tag = event.target.tagName;
+  const piece = pieceForKey(event.code);
+  if (piece >= 0) {
+    // Fuera de la partida, un control con el foco conserva sus teclas
+    const controlNeedsKey = tag === 'SELECT' || (event.code === 'Space' && ['BUTTON', 'INPUT'].includes(tag));
+    if (!isPlaying() && controlNeedsKey) return;
+    event.preventDefault();
+    if (!event.repeat) handleHit(piece, 0.8, event.timeStamp, 'key');
+    return;
+  }
+
+  if (event.code === 'Enter' && !isPlaying() && !['BUTTON', 'SELECT', 'INPUT'].includes(tag)) {
+    event.preventDefault();
+    pressMainButton();
+  }
+});
+
+// Un botón con el foco se activa al soltar Espacio: lo evitamos mientras se toca
+document.addEventListener('keyup', (event) => {
+  if (isPlaying() && pieceForKey(event.code) >= 0) event.preventDefault();
+});

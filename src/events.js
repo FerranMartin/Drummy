@@ -1,0 +1,21 @@
+// Avisos entre módulos: la partida anuncia lo que pasa y la interfaz se entera,
+// sin que la partida tenga que conocer la pantalla.
+//
+//   idle      no se está tocando (al abrir, al parar o al cambiar un ajuste)
+//   start     empieza una partida
+//   progress  un fotograma de la partida
+//   hit       (pieza) alguien ha golpeado una pieza
+//   score     ha cambiado la puntuación
+//   finish    (resultado) la partida ha terminado
+//   exercise  se ha elegido otro ejercicio
+//   best      hay un nuevo récord guardado
+const listeners = new Map();
+
+export function on(name, listener) {
+  if (!listeners.has(name)) listeners.set(name, []);
+  listeners.get(name).push(listener);
+}
+
+export function emit(name, detail) {
+  for (const listener of listeners.get(name) ?? []) listener(detail);
+}

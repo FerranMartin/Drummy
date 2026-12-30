@@ -1,0 +1,166 @@
+// Dirige la partida: une las reglas (core/) con el audio y avisa a la interfaz.
+import { PIECES } from './data/pieces.js';
+import { BEATS_PER_BAR } from './core/notes.js';
+import { EXTRA, FAIR, GOOD, MISS, PERFECT, accuracyOf, isNewBest } from './core/scoring.js';
+import * as rules from './core/run.js';
+import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './audio/engine.js';
+import { playClick, playPiece } from './audio/sounds.js';
+import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
+import { currentBpm, currentExercise, prefs, savePrefs } from './prefs.js';
+import { emit } from './events.js';
+
+export let run = null; // partida en marcha, o null
+export let idleView = null; // lo que enseña la pista cuando no hay partida
+
+// Efectos que pinta render/
+export const effects = {
+  lastHitAt: PIECES.map(() => -Infinity), // hora del último golpe de cada pieza
+  texts: [], // "Perfecto", "Tarde"...
+  marks: [], // marcas del medidor pronto/tarde
+};
+
+const TEXT = { [PERFECT]: 'Perfecto', [GOOD]: 'Bien', [MISS]: 'Fallo' };
+const COLOR = {
+  [EXTRA]: '#ffb08e',
+  [PERFECT]: '#fff3c4',
+  [GOOD]: '#ffe07a',
+  [FAIR]: '#ffb08e',
+  [MISS]: '#ff6b3d',
+};
+
+let scheduleTimer = 0;
+let startAt = 0; // hora de audio del primer tiempo
+let nextBeat = 0; // siguiente clic por programar
+let nextDemoNote = 0; // siguiente nota de la demo por programar
+let lastFrame = 0;
+
+/* ---------- Empezar y parar ---------- */
+
+export async function startRun(mode) {
+  await ensureAudio();
+  stopQuietly(); // después de esperar, por si se ha pulsado Empezar dos veces
+  resetClock();
+  effects.texts.length = 0;
+  effects.marks.length = 0;
+
+  run = rules.createRun(mode, currentExercise(), currentBpm(), prefs.barCount);
+  startAt = audioCtx.currentTime + 0.2 + rules.COUNT_IN_BEATS * run.beat;
+  nextBeat = -rules.COUNT_IN_BEATS;
+  nextDemoNote = 0;
+  lastFrame = performance.now();
+  if (mode !== 'wait') scheduleTimer = setInterval(scheduleSounds, 25);
+  emit('start');
+}
+
+export function stopRun() {
+  stopQuietly();
+  emit('idle');
+}
+
+function stopQuietly() {
+  clearInterval(scheduleTimer);
+  run = null;
+  idleView = rules.createPreview(currentExercise(), currentBpm(), prefs.barCount);
+}
+
+function finishRun() {
+  const result = run;
+  if (result.mode === 'demo') {
+    stopRun();
+    return;
+  }
+  clearInterval(scheduleTimer);
+  run = null;
+  idleView = result;
+  if (result.mode === 'play') saveBest(accuracyOf(result.counts));
+  emit('finish', result);
+}
+
+function saveBest(accuracy) {
+  if (!isNewBest(prefs.best[prefs.exercise], accuracy, currentBpm())) return;
+  prefs.best[prefs.exercise] = [accuracy, currentBpm()];
+  savePrefs();
+  emit('best');
+}
+
+// Programa los sonidos con un poco de adelanto: así salen clavados
+// aunque el navegador vaya cargado.
+function scheduleSounds() {
+  const horizon = audioCtx.currentTime + 0.14;
+
+  while (nextBeat < run.barCount * BEATS_PER_BAR && startAt + nextBeat * run.beat < horizon) {
+    const isCountIn = nextBeat < 0;
+    if (isCountIn || prefs.metronome) {
+      playClick(startAt + nextBeat * run.beat, nextBeat % BEATS_PER_BAR === 0);
+    }
+    nextBeat++;
+  }
+
+  if (run.mode !== 'demo') return;
+  while (nextDemoNote < run.notes.length && startAt + run.notes[nextDemoNote].time < horizon) {
+    const note = run.notes[nextDemoNote++];
+    playPiece(note.piece, startAt + note.time);
+  }
+}
+
+/* ---------- Golpes ---------- */
+
+// Punto de entrada de todos los golpes.
+//   velocity  fuerza, de 0 a 1
+//   stamp     hora del golpe según el navegador, en ms
+//   source    'key', 'midi' o 'touch'
+export function handleHit(piece, velocity, stamp, source) {
+  if (source === 'midi' ? prefs.soundOnMidi : prefs.soundOnKeys) {
+    ensureAudio();
+    playPiece(piece, 0, 0.25 + 0.75 * velocity);
+  }
+  effects.lastHitAt[piece] = performance.now();
+  emit('hit', piece);
+
+  if (isCalibrating()) {
+    recordCalibrationHit(stamp);
+  } else if (run?.mode === 'wait') {
+    showOutcome(rules.hitStep(run, piece));
+  } else if (run?.mode === 'play') {
+    const outcome = rules.hitInTime(run, piece, toAudioTime(stamp) - startAt - prefs.delayMs / 1000);
+    if (outcome && outcome.result !== EXTRA) addCapped(effects.marks, { error: outcome.error }, 16);
+    showOutcome(outcome);
+  }
+}
+
+function showOutcome(outcome) {
+  if (!outcome) return;
+  const { piece, result, error } = outcome;
+  let text = TEXT[result];
+  if (result === FAIR) text = error < 0 ? 'Pronto' : 'Tarde';
+  if (result === EXTRA) text = run.mode === 'wait' ? 'Esta no' : 'De más';
+  addCapped(effects.texts, { piece, text, color: COLOR[result] }, 12);
+  emit('score');
+}
+
+function addCapped(list, item, max) {
+  list.push({ ...item, at: performance.now() });
+  if (list.length > max) list.shift();
+}
+
+/* ---------- Cada fotograma ---------- */
+
+export function updateRun(now) {
+  if (!run) return;
+
+  if (run.mode === 'wait') {
+    rules.advanceSteps(run, Math.min(0.05, (now - lastFrame) / 1000));
+    lastFrame = now;
+  } else {
+    syncClock();
+    run.time = toAudioTime(now) - startAt;
+    if (run.mode === 'demo') {
+      for (const piece of rules.playDueNotes(run)) effects.lastHitAt[piece] = now;
+    } else {
+      rules.collectMisses(run, run.time - prefs.delayMs / 1000).forEach(showOutcome);
+    }
+  }
+
+  emit('progress');
+  if (rules.isOver(run)) finishRun();
+}
