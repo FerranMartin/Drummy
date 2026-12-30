@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- fondo -->
+  <rect width="512" height="512" rx="116" fill="#ff6b3d" />
+  <!-- baquetas -->
+  <path fill="#fbf1df" d="M80.3 304.6L141.5 99.1L122.5 92.9L51.7 295.4Z" />
+  <circle cx="66" cy="300" r="15" fill="#fbf1df" />
+  <ellipse cx="132" cy="96" rx="30" ry="20.4" transform="rotate(-72.1 132 96)" fill="#fbf1df" />
+  <path fill="#fbf1df" d="M460.3 295.4L389.5 92.9L370.5 99.1L431.7 304.6Z" />
+  <circle cx="446" cy="300" r="15" fill="#fbf1df" />
+  <ellipse cx="380" cy="96" rx="30" ry="20.4" transform="rotate(-107.9 380 96)" fill="#fbf1df" />
+  <!-- tambor -->
+  <path fill="#5c1a29" d="M108 208V372C108 414 174 446 256 446S404 414 404 372V208Z" />
+  <path fill="#ffe07a" d="M108 356V384C108 426 174 458 256 458S404 426 404 384V356C404 398 338 430 256 430S108 398 108 356Z" />
+  <ellipse cx="256" cy="216" rx="160" ry="66" fill="#ffe07a" />
+  <ellipse cx="256" cy="206" rx="140" ry="52" fill="#fbf1df" />
+  <!-- cara -->
+  <circle cx="198" cy="322" r="25" fill="#fbf1df" />
+  <circle cx="314" cy="322" r="25" fill="#fbf1df" />
+  <path d="M222 362Q256 398 290 362" fill="none" stroke="#fbf1df" stroke-width="18" stroke-linecap="round" />
+</svg>

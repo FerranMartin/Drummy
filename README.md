@@ -52,6 +52,7 @@ src/
   settings.js  Ajustes del ordenador y la batería, comunes a todos los perfiles
   migrate.js   Convierte lo guardado por versiones anteriores
 tests/
+public/        El logo y los iconos. Los PNG son logo.svg sin esquinas redondas, para el móvil
 ```
 
 Todos los golpes, vengan de donde vengan, pasan por `handleHit` en `src/game.js`.
