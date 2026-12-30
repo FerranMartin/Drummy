@@ -168,7 +168,7 @@ function showOutcome(outcome) {
   if (result === FAIR) key = error < 0 ? 'stage.early' : 'stage.late';
   if (result === EXTRA) key = run.mode === 'wait' ? 'hit.wrong' : 'hit.extra';
   addCapped(effects.texts, { piece, text: t(key), color: COLOR[result] }, 12);
-  emit('score');
+  emit('score', outcome);
 }
 
 function addCapped(list, item, max) {

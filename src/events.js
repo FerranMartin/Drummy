@@ -5,7 +5,7 @@
 //   start     empieza una partida
 //   progress  un fotograma de la partida
 //   hit       ({ piece, stamp }) alguien ha golpeado una pieza
-//   score     ha cambiado la puntuación
+//   score     ({ piece, result }) un golpe o un fallo ha cambiado la puntuación
 //   finish    (resultado) la partida ha terminado
 //   lesson    se ha abierto otra lección
 //   screen    se ha cambiado de pantalla

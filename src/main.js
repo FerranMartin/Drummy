@@ -13,6 +13,7 @@ import './ui/library.js';
 import './ui/pathList.js';
 import './ui/lessonInfo.js';
 import './ui/kit.js';
+import { updateMascot } from './ui/mascot.js';
 import './ui/controls.js';
 import './ui/settings.js';
 import { askWhoPlays } from './ui/profiles.js';
@@ -23,7 +24,10 @@ import './input/midi.js';
 function frame() {
   const now = performance.now();
   updateRun(now);
-  if (screen === 'lesson') drawScene(now);
+  if (screen === 'lesson') {
+    drawScene(now);
+    updateMascot(now);
+  }
   updateEditor(now);
   requestAnimationFrame(frame);
 }

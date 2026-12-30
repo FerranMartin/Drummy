@@ -188,6 +188,7 @@ header h1 {
   margin-right: auto;
 }
 body[data-screen='library'] #back,
+body[data-screen='lesson'] #logo, /* ahí está la mascota, al fondo de la pista */
 body[data-screen='lesson'] #create,
 body[data-screen='lesson'] #language {
   display: none;
@@ -202,7 +203,6 @@ body[data-screen='lesson'] #language {
     font-size: 28px;
     width: calc(100% - 56px); /* al lado del logo, y los botones debajo */
   }
-  body[data-screen='lesson'] #logo,
   body[data-screen='lesson'] header h1 {
     display: none;
   }

@@ -40,7 +40,7 @@ src/
   input/       Teclado y batería USB
   render/      Dibujo de la pista en el canvas
   analytics/   Analíticas anónimas: qué se envía (report.js) y cuándo (index.js)
-  ui/          Biblioteca, controles, tarjetas, ajustes y editor de ritmos
+  ui/          Biblioteca, controles, tarjetas, mascota, ajustes y editor de ritmos
   styles/      Estilos, un archivo por zona
   router.js    Qué pantalla se ve: la biblioteca (#/) o una lección (#/leccion/<id>)
   library.js   El catálogo: junta caminos, lecciones sueltas y ritmos propios
