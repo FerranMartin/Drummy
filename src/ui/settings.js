@@ -6,8 +6,6 @@ import { stopRun } from '../game.js';
 import { prefs, savePrefs } from '../prefs.js';
 import { $ } from './dom.js';
 
-export const isSettingsOpen = () => $('dlg').open;
-
 /* ---------- Asignar teclas y pads ---------- */
 
 // Casilla que espera una tecla o un golpe: { piece, kind: 'key' | 'midi' }, o null

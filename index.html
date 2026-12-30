@@ -19,6 +19,7 @@
       <header>
         <h1>Escuela de batería</h1>
         <span id="midi" class="soft" role="status">Tocando con el teclado</span>
+        <button id="create">Crear ritmo</button>
         <button id="connect">Conectar batería USB</button>
         <button id="setup">Ajustes</button>
       </header>
@@ -71,6 +72,7 @@
           <h2 id="lname"></h2>
           <p id="ltip"></p>
           <p id="lcount" class="soft"></p>
+          <button id="edit" class="spaced">Crear mi versión</button>
         </div>
         <div>
           <svg id="kit" viewBox="0 0 260 215" role="img" aria-label="La batería vista desde tu asiento"></svg>
@@ -103,6 +105,60 @@
         sola)</label
       >
       <div class="row spaced"><button id="close" class="go">Listo</button></div>
+    </dialog>
+
+    <dialog id="editor" aria-labelledby="e-title">
+      <h2 id="e-title">Crear ritmo</h2>
+      <div class="row">
+        <input
+          id="e-name"
+          type="text"
+          maxlength="40"
+          placeholder="Nombre del ritmo"
+          aria-label="Nombre del ritmo"
+          autocomplete="off"
+        />
+        <div class="tempo">
+          <button id="e-slower" aria-label="Más lento">−</button>
+          <input id="e-bpm" type="range" min="40" max="180" aria-label="Tempo" />
+          <button id="e-faster" aria-label="Más rápido">+</button>
+          <output id="e-bpmo"></output>
+        </div>
+      </div>
+      <div class="row spaced">
+        <button id="e-play" class="go">Escuchar</button>
+        <label class="ck"><input type="checkbox" id="e-click" />Metrónomo</label>
+        <div class="seg" role="group" aria-label="División del tiempo">
+          <button id="e-16">Semicorcheas</button>
+          <button id="e-12">Tresillos</button>
+        </div>
+        <button id="e-undo">Deshacer</button>
+        <button id="e-redo">Rehacer</button>
+      </div>
+      <div class="scroll spaced"><div id="e-grid" role="group" aria-label="Rejilla del compás"></div></div>
+      <div class="row spaced">
+        <div id="e-bars" class="row" role="group" aria-label="Compases"></div>
+        <button id="e-add">Añadir vacío</button>
+        <button id="e-copy">Duplicar</button>
+        <button id="e-clear">Vaciar</button>
+        <button id="e-remove">Quitar</button>
+      </div>
+      <p id="e-message" class="soft" role="status"></p>
+      <div id="e-foot-main" class="row spaced foot">
+        <button id="e-save" class="go">Guardar</button>
+        <button id="e-cancel">Cancelar</button>
+        <button id="e-delete">Borrar ritmo</button>
+      </div>
+      <div id="e-foot-discard" class="row spaced foot" hidden>
+        <p>Tienes cambios sin guardar.</p>
+        <button id="e-discard-no" class="go">Seguir editando</button>
+        <button id="e-discard-yes">Descartar cambios</button>
+      </div>
+      <div id="e-foot-delete" class="row spaced foot" hidden>
+        <p>¿Borrar este ritmo y su récord? No se puede deshacer.</p>
+        <button id="e-delete-no" class="go">Conservar</button>
+        <button id="e-delete-yes">Borrar</button>
+      </div>
     </dialog>
 
     <script type="module" src="/src/main.js"></script>

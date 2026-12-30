@@ -1,11 +1,12 @@
 // Cambios que hace el usuario. Todos paran la partida, porque cambian las notas.
-import { EXERCISES } from './data/exercises.js';
-import { MAX_BPM, MIN_BPM, prefs, savePrefs } from './prefs.js';
+import { keyOf } from './library.js';
+import { MAX_BPM, MIN_BPM, currentExercise, prefs, savePrefs } from './prefs.js';
 import { stopRun } from './game.js';
 import { emit } from './events.js';
 
-export function selectExercise(index) {
-  prefs.exercise = EXERCISES[index].name;
+export function selectExercise(key) {
+  prefs.exercise = key;
+  prefs.exercise = keyOf(currentExercise()); // si ya no existe, el de por defecto
   savePrefs();
   stopRun();
   emit('exercise');

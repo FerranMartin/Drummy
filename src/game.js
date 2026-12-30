@@ -6,7 +6,7 @@ import * as rules from './core/run.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './audio/engine.js';
 import { playClick, playPiece } from './audio/sounds.js';
 import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
-import { currentBpm, currentExercise, prefs, savePrefs } from './prefs.js';
+import { currentBarCount, currentBpm, currentExercise, prefs, savePrefs } from './prefs.js';
 import { emit } from './events.js';
 
 export let run = null; // partida en marcha, o null
@@ -43,7 +43,7 @@ export async function startRun(mode) {
   effects.texts.length = 0;
   effects.marks.length = 0;
 
-  run = rules.createRun(mode, currentExercise(), currentBpm(), prefs.barCount);
+  run = rules.createRun(mode, currentExercise(), currentBpm(), currentBarCount());
   startAt = audioCtx.currentTime + 0.2 + rules.COUNT_IN_BEATS * run.beat;
   nextBeat = -rules.COUNT_IN_BEATS;
   nextDemoNote = 0;
@@ -60,7 +60,7 @@ export function stopRun() {
 function stopQuietly() {
   clearInterval(scheduleTimer);
   run = null;
-  idleView = rules.createPreview(currentExercise(), currentBpm(), prefs.barCount);
+  idleView = rules.createPreview(currentExercise(), currentBpm(), currentBarCount());
 }
 
 function finishRun() {

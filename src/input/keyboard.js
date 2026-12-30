@@ -3,7 +3,8 @@ import { isCalibrating } from '../audio/calibration.js';
 import { handleHit, run, stopRun } from '../game.js';
 import { prefs } from '../prefs.js';
 import { pressMainButton } from '../ui/cards.js';
-import { isLearning, isSettingsOpen, learnKey } from '../ui/settings.js';
+import { isDialogOpen } from '../ui/dom.js';
+import { isLearning, learnKey } from '../ui/settings.js';
 
 const isPlaying = () => Boolean(run) || isCalibrating();
 const pieceForKey = (code) => prefs.keys.findIndex(([keyCode]) => keyCode === code);
@@ -14,7 +15,7 @@ document.addEventListener('keydown', (event) => {
     learnKey(event);
     return;
   }
-  if (isSettingsOpen() && !isCalibrating()) return;
+  if (isDialogOpen() && !isCalibrating()) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return; // atajos del navegador
 
   if (event.code === 'Escape' && run) {

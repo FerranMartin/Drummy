@@ -3,7 +3,7 @@ import { setBarCount, setBpm, setMode } from '../actions.js';
 import { run, startRun, stopRun } from '../game.js';
 import { currentBpm, prefs, savePrefs } from '../prefs.js';
 import { on } from '../events.js';
-import { $ } from './dom.js';
+import { $, isDialogOpen } from './dom.js';
 
 function refresh() {
   $('play').textContent = run ? 'Parar' : 'Empezar';
@@ -40,7 +40,7 @@ for (const event of ['idle', 'start', 'finish']) on(event, refresh);
 on('start', () => document.activeElement?.blur());
 document.addEventListener('click', (event) => {
   const byMouse = event.detail > 0;
-  if (byMouse && !$('dlg').open) event.target.closest?.('button')?.blur();
+  if (byMouse && !isDialogOpen()) event.target.closest?.('button')?.blur();
 });
 
 // Si se cambia de pestaña, el navegador frena la app: mejor parar

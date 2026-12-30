@@ -26,20 +26,25 @@ Abre en Chrome la dirección que aparece (normalmente `http://localhost:5173`). 
 ```
 src/
   data/      Piezas de la batería y ejercicios
-  core/      Reglas del juego: notas, puntuación, asignación de teclas. Sin pantalla ni sonido
+  core/      Reglas del juego: notas, puntuación, teclas y edición de ritmos. Sin pantalla ni sonido
   audio/     Reloj de audio, sonidos y calibración
   input/     Teclado y batería USB
   render/    Dibujo de la pista en el canvas
-  ui/        Lista de ejercicios, controles, tarjetas y ajustes
+  ui/        Lista de ejercicios, controles, tarjetas, ajustes y editor de ritmos
   game.js    Dirige la partida: une reglas y audio
   events.js  Avisos de la partida a la interfaz
+  library.js Ejercicios de la app y ritmos propios
   prefs.js   Lo que se guarda en el navegador
-tests/       Tests de data/, core/ y prefs.js
+tests/       Tests de data/, core/, library.js y prefs.js
 ```
 
 Todos los golpes, vengan de donde vengan, pasan por `handleHit` en `src/game.js`.
 
-## Añadir un ejercicio
+## Crear ritmos
+
+El botón «Crear ritmo» abre un editor con una casilla por golpe. «Crear mi versión» abre una copia del ejercicio elegido. Tus ritmos se guardan en el navegador (`localStorage`), así que no pasan a otro navegador ni a otro ordenador.
+
+## Añadir un ejercicio a la app
 
 Copia uno en `src/data/exercises.js` y cambia los patrones: `x` es un golpe y `.` un silencio. Con 16 pasos cada tiempo se divide en cuatro; con 12, en tres.
 

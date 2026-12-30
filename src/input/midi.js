@@ -3,8 +3,8 @@ import { isCalibrating } from '../audio/calibration.js';
 import { parseHit } from '../core/mapping.js';
 import { handleHit } from '../game.js';
 import { prefs } from '../prefs.js';
-import { $ } from '../ui/dom.js';
-import { isLearning, isSettingsOpen, learnNote } from '../ui/settings.js';
+import { $, isDialogOpen } from '../ui/dom.js';
+import { isLearning, learnNote } from '../ui/settings.js';
 
 let access = null;
 
@@ -17,7 +17,7 @@ function handleMessage(event) {
     learnNote(hit.note);
     return;
   }
-  if (isSettingsOpen() && !isCalibrating()) return;
+  if (isDialogOpen() && !isCalibrating()) return;
 
   const piece = prefs.midi.findIndex((notes) => notes.includes(hit.note));
   if (piece >= 0) handleHit(piece, hit.velocity, event.timeStamp || performance.now(), 'midi');

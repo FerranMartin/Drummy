@@ -1,5 +1,4 @@
 // Las tarjetas sobre la pista: la de inicio y la de resultados.
-import { EXERCISES } from '../data/exercises.js';
 import { PIECES } from '../data/pieces.js';
 import {
   EXTRA,
@@ -13,9 +12,10 @@ import {
 } from '../core/scoring.js';
 import { selectExercise, setBpm, setMode } from '../actions.js';
 import { startRun } from '../game.js';
-import { MAX_BPM, MIN_BPM, currentBpm, exerciseIndex, prefs } from '../prefs.js';
+import { exerciseAfter, keyOf } from '../library.js';
+import { MAX_BPM, MIN_BPM, currentBpm, currentExercise, prefs } from '../prefs.js';
 import { on } from '../events.js';
-import { $ } from './dom.js';
+import { $, escapeHtml } from './dom.js';
 
 const BPM_STEP = 10;
 
@@ -24,7 +24,7 @@ function showIntro() {
     prefs.mode === 'wait' ? 'Las notas esperan a que aciertes.' : 'Cuatro clics de entrada y a tocar.';
   $('over').innerHTML = `
     <div class="card intro">
-      <h2>${prefs.exercise}</h2>
+      <h2>${escapeHtml(currentExercise().name)}</h2>
       <p>${explanation} Pulsa cada tecla cuando su nota llegue a la línea.</p>
       <div class="row">
         <button id="o-go" class="go">Empezar</button>
@@ -62,7 +62,7 @@ const ACTIONS = {
     label: () => `Bajar a ${currentBpm() - BPM_STEP}`,
     run: () => replayAt(currentBpm() - BPM_STEP),
   },
-  next: { label: () => 'Siguiente', run: () => selectExercise(exerciseIndex() + 1) },
+  next: { label: () => 'Siguiente', run: () => selectExercise(keyOf(exerciseAfter(prefs.exercise))) },
   withBeat: { label: () => 'Con ritmo', run: () => switchTo('play') },
   stepwise: { label: () => 'Paso a paso', run: () => switchTo('wait') },
 };
@@ -143,7 +143,7 @@ function actionsFor(accuracy) {
     return bpm - BPM_STEP >= MIN_BPM ? ['again', 'slower', 'stepwise'] : ['again', 'stepwise'];
   const actions = [];
   if (bpm + BPM_STEP <= MAX_BPM) actions.push('faster');
-  if (exerciseIndex() < EXERCISES.length - 1) actions.push('next');
+  if (exerciseAfter(prefs.exercise)) actions.push('next');
   return [...actions, 'again'];
 }
 
