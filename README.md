@@ -21,6 +21,10 @@ Abre en Chrome la dirección que aparece (normalmente `http://localhost:5173`). 
 | `npm run format` | Formatea el código                                |
 | `npm run build`  | Compila la app en `dist/`                         |
 
+## Publicar
+
+La app está en <https://ferranmartin.github.io/Drummy/>. Cada cambio en `main` se publica solo, si pasa `npm run check` (ver `.github/workflows/publicar.yml`).
+
 ## Cómo está organizado
 
 ```
