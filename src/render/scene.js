@@ -86,7 +86,7 @@ function drawSections(ctx, view, time, lookahead) {
     ctx.fillStyle = color;
     ctx.fillRect(trackX(-1, scale), y, 2 * layout.halfTrack * scale, 5 * scale);
     const size = Math.max(13, 26 * scale);
-    drawText(ctx, t(`part.${part}`), layout.centerX, y - size, { size, color });
+    drawText(ctx, t(`part.${part}`), layout.centerX, y - size * 0.6 - 24 * scale, { size, color });
   }
   ctx.globalAlpha = 1;
 }
