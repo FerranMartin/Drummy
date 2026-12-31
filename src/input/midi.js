@@ -7,6 +7,7 @@ import { t } from '../i18n/index.js';
 import { settings } from '../settings.js';
 import { $, isDialogOpen } from '../ui/dom.js';
 import { isEditorOpen } from '../ui/editor.js';
+import { isSongEditorOpen } from '../ui/songEditor.js';
 import { isLearning, learnNote } from '../ui/settings.js';
 
 let access = null;
@@ -26,7 +27,7 @@ function handleMessage(event) {
     learnNote(hit.note);
     return;
   }
-  if (isDialogOpen() && !isCalibrating() && !isEditorOpen()) return;
+  if (isDialogOpen() && !isCalibrating() && !isEditorOpen() && !isSongEditorOpen()) return;
 
   const piece = settings.midi.findIndex((notes) => notes.includes(hit.note));
   if (piece >= 0) handleHit(piece, hit.velocity, event.timeStamp || performance.now(), 'midi');

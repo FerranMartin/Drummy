@@ -76,7 +76,7 @@ export function updateMascot(now) {
   drawFace();
   // Con retardo calibrado se mueve con las notas de la pista, que también bajan más tarde
   const delay = run?.mode === 'play' ? settings.delayMs / 1000 : 0;
-  drawPose(run ? (run.time - delay) / run.beat : null);
+  drawPose(run ? run.pulse.beatAt(run.time - delay) : null);
 }
 
 function moodAfter(result) {

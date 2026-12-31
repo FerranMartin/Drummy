@@ -81,6 +81,7 @@ describe('partidas', () => {
     });
     expect(isPublic(lesson)).toBe(true);
     expect(isPublic({ kind: 'own' })).toBe(false);
+    expect(isPublic({ kind: 'song' })).toBe(false);
   });
 });
 

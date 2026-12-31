@@ -1,6 +1,6 @@
-// La pantalla principal: los caminos, tus ritmos y las lecciones sueltas.
+// La pantalla principal: los caminos, tus ritmos, tus canciones y las lecciones sueltas.
 import { countPassed, lessonToContinue } from '../core/path.js';
-import { getPaths, getSingles } from '../library.js';
+import { getPaths, getSingles, songLessons } from '../library.js';
 import { profile } from '../profiles.js';
 import { ownLessons } from '../rhythms.js';
 import { lessonUrl, screen } from '../router.js';
@@ -15,6 +15,7 @@ function render() {
   $('l-paths').innerHTML = getPaths().map(pathCard).join('');
   $('l-own').hidden = own.length === 0;
   $('l-own-list').innerHTML = own.map(lessonCard).join('');
+  $('l-songs').innerHTML = songLessons().map(lessonCard).join('');
   $('l-singles').innerHTML = groupsOf(getSingles())
     .map(
       ([group, lessons]) =>

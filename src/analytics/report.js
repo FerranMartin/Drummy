@@ -7,8 +7,8 @@ const MAX_TEXT = 300;
 
 /* ---------- Partidas ---------- */
 
-// Los ritmos propios no se cuentan: son de quien los ha creado
-export const isPublic = (lesson) => lesson.kind !== 'own';
+// Los ritmos propios y las canciones no se cuentan: son de quien los ha creado o cargado
+export const isPublic = (lesson) => lesson.kind === 'path' || lesson.kind === 'single';
 
 export const describeLesson = (lesson, mode, bpm) => ({
   leccion: lesson.id,

@@ -18,6 +18,7 @@ import './ui/controls.js';
 import './ui/settings.js';
 import { askWhoPlays } from './ui/profiles.js';
 import { updateEditor } from './ui/editor.js';
+import { updateSongEditor } from './ui/songEditor.js';
 import './input/keyboard.js';
 import './input/midi.js';
 
@@ -27,6 +28,7 @@ function frame() {
   if (screen === 'lesson') drawScene(now);
   updateMascot(now);
   updateEditor(now);
+  updateSongEditor(now);
   requestAnimationFrame(frame);
 }
 

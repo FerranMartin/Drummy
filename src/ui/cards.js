@@ -20,12 +20,15 @@ import { openLesson, openLibrary } from '../router.js';
 import { pieceName, t } from '../i18n/index.js';
 import { on } from '../events.js';
 import { $, escapeHtml } from './dom.js';
+import { openSongEditor } from './songEditor.js';
 
 const BPM_STEP = 10;
 
 function showIntro() {
-  const explanation = t(currentMode() === 'wait' ? 'intro.wait' : 'intro.play');
   const lesson = currentLesson();
+  const explanation = t(
+    lesson.kind === 'song' ? 'intro.song' : currentMode() === 'wait' ? 'intro.wait' : 'intro.play',
+  );
   const inPath = lesson.kind === 'path';
   $('cards').innerHTML = `
     <div class="card intro">
@@ -41,6 +44,18 @@ function showIntro() {
   $('cards').hidden = false;
   $('o-go').onclick = () => startRun(currentMode());
   $('o-demo').onclick = () => startRun('demo');
+}
+
+// El navegador ha borrado el audio de la canción
+function showNoAudio() {
+  $('cards').innerHTML = `
+    <div class="card">
+      <h2>${escapeHtml(currentLesson().name)}</h2>
+      <p>${t('song.lost')}</p>
+      <div class="row"><button id="o-reload" class="go">${t('song.pick')}</button></div>
+    </div>`;
+  $('cards').hidden = false;
+  $('o-reload').onclick = openSongEditor;
 }
 
 function lessonPosition(lesson) {
@@ -203,6 +218,7 @@ function adviceFor(result) {
 
 function actionsFor(accuracy) {
   const bpm = currentBpm();
+  if (currentLesson().kind === 'song') return ['again']; // su tempo no se puede cambiar
   if (accuracy < 85)
     return bpm - BPM_STEP >= MIN_BPM ? ['again', 'slower', 'stepwise'] : ['again', 'stepwise'];
   const actions = [];
@@ -214,3 +230,4 @@ function actionsFor(accuracy) {
 on('idle', showIntro);
 on('start', () => ($('cards').hidden = true));
 on('finish', showResults);
+on('noAudio', showNoAudio);

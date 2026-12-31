@@ -27,9 +27,18 @@ export function setMode(mode) {
 }
 
 export function setBarCount(barCount) {
-  profile.barCount = barCount;
+  if (currentLesson().kind === 'song') profile.songBars = barCount;
+  else profile.barCount = barCount;
   saveProfile();
   stopRun();
+}
+
+// El ritmo que se toca encima de la canción abierta. El récord era con el otro.
+export function setSongRhythm(rhythmId) {
+  const { id } = currentLesson();
+  profile.songRhythms[id] = rhythmId;
+  delete profile.best[id];
+  loadLesson(id);
 }
 
 // "Ya me la sé": da la lección por superada sin tocarla

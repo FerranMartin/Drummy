@@ -6,12 +6,13 @@ import { passesLesson } from './core/path.js';
 import * as rules from './core/run.js';
 import { audioCtx, ensureAudio, resetClock, syncClock, toAudioTime } from './audio/engine.js';
 import { playClick, playPiece } from './audio/sounds.js';
+import { loadSong, playTrack, stopTrack } from './audio/track.js';
 import { isCalibrating, recordCalibrationHit } from './audio/calibration.js';
 import { currentBarCount, currentBpm, currentLesson } from './currentLesson.js';
 import { profile, saveProfile } from './profiles.js';
 import { settings } from './settings.js';
 import { t } from './i18n/index.js';
-import { emit } from './events.js';
+import { emit, on } from './events.js';
 
 export let run = null; // partida en marcha, o null
 export let idleView = null; // lo que enseña la pista cuando no hay partida
@@ -37,24 +38,51 @@ let startAt = 0; // hora de audio del primer tiempo
 let nextBeat = 0; // siguiente clic por programar
 let nextDemoNote = 0; // siguiente nota de la demo por programar
 let lastFrame = 0;
+let attempt = 0; // cambia al empezar o parar, por si mientras tanto se cargaba una canción
 
 /* ---------- Empezar y parar ---------- */
 
 export async function startRun(mode) {
+  const lesson = currentLesson();
+  const thisAttempt = ++attempt;
   await ensureAudio();
-  stopQuietly(); // después de esperar, por si se ha pulsado Empezar dos veces
+  let track = null;
+  if (lesson.song) {
+    try {
+      track = await loadSong(lesson.song);
+    } catch {
+      if (thisAttempt === attempt) emit('noAudio');
+      return;
+    }
+  }
+  if (thisAttempt !== attempt) return; // se ha vuelto a pulsar Empezar o se ha cambiado de lección
+  stopQuietly();
   resetClock();
   effects.texts.length = 0;
   effects.marks.length = 0;
 
-  run = rules.createRun(mode, currentLesson(), currentBpm(), currentBarCount());
-  startAt = audioCtx.currentTime + 0.2 + rules.COUNT_IN_BEATS * run.beat;
+  run = rules.createRun(mode, lesson, currentBpm(), currentBarCount());
+  startAt = audioCtx.currentTime + 0.2 - run.pulse.timeAt(-rules.COUNT_IN_BEATS);
   nextBeat = -rules.COUNT_IN_BEATS;
   nextDemoNote = 0;
   lastFrame = performance.now();
+  if (track) startTrack(track, lesson);
   if (mode !== 'wait') scheduleTimer = setInterval(scheduleSounds, 25);
   emit('start');
 }
+
+// La canción suena ya durante los clics de entrada, si tiene música antes del primer 1
+function startTrack(track, { song, pulse }) {
+  const from = Math.max(run.pulse.timeAt(-rules.COUNT_IN_BEATS), -pulse.start);
+  const { volume, drumsVolume } = song;
+  playTrack(track, { when: startAt + from, offset: pulse.start + from, volume, drumsVolume });
+}
+
+// La canción se va cargando al abrirla, para no esperar al pulsar Empezar
+on('lesson', () => {
+  const { song } = currentLesson();
+  if (song) loadSong(song).catch(() => {}); // si falla, se avisa al empezar
+});
 
 export function stopRun() {
   stopQuietly();
@@ -62,6 +90,8 @@ export function stopRun() {
 }
 
 function stopQuietly() {
+  attempt++;
+  stopTrack();
   clearInterval(scheduleTimer);
   run = null;
   idleView = rules.createPreview(currentLesson(), currentBpm(), currentBarCount());
@@ -74,6 +104,7 @@ function finishRun() {
     return;
   }
   clearInterval(scheduleTimer);
+  stopTrack(1.5); // si solo se tocaba el principio, la canción se va apagando
   run = null;
   idleView = result;
   countAttempt(result);
@@ -82,10 +113,10 @@ function finishRun() {
   emit('finish', result);
 }
 
-// Cuántas veces se ha terminado cada lección. Los ritmos propios cambian: ahí no dice nada.
+// Cuántas veces se ha terminado cada lección. Las canciones y los ritmos propios cambian: ahí no dice nada.
 function countAttempt(result) {
   const { id, kind } = currentLesson();
-  if (kind === 'own') return;
+  if (kind === 'own' || kind === 'song') return;
   result.attempt = (profile.attempts[id] ?? 0) + 1;
   profile.attempts[id] = result.attempt;
   saveProfile();
@@ -113,10 +144,10 @@ function saveBest(accuracy) {
 function scheduleSounds() {
   const horizon = audioCtx.currentTime + 0.14;
 
-  while (nextBeat < run.barCount * BEATS_PER_BAR && startAt + nextBeat * run.beat < horizon) {
+  while (nextBeat < run.barCount * BEATS_PER_BAR && startAt + run.pulse.timeAt(nextBeat) < horizon) {
     const isCountIn = nextBeat < 0;
     if (isCountIn || profile.metronome) {
-      playClick(startAt + nextBeat * run.beat, nextBeat % BEATS_PER_BAR === 0);
+      playClick(startAt + run.pulse.timeAt(nextBeat), nextBeat % BEATS_PER_BAR === 0);
     }
     nextBeat++;
   }

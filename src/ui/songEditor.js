@@ -1,0 +1,368 @@
+// La ventana para cargar una canción y marcar su pulso.
+import { decode, forgetSong, loadSong } from '../audio/track.js';
+import { isPlayingSong, songPosition, startTapAlong, stopTapAlong, tapPosition } from '../audio/tapAlong.js';
+import { currentLesson } from '../currentLesson.js';
+import { MIN_TAPS, mergeTaps, songPulse } from '../core/pulse.js';
+import { MAX_NAME, cleanName } from '../core/rhythm.js';
+import { DEFAULT_VOLUMES, MAX_MINUTES } from '../core/song.js';
+import { on } from '../events.js';
+import { stopRun } from '../game.js';
+import { t } from '../i18n/index.js';
+import { openLesson, openLibrary } from '../router.js';
+import { deleteSong, newSongId, saveSong } from '../songs.js';
+import { $ } from './dom.js';
+
+const PAUSE = 4; // segundos sin marcar que dan por terminada una tanda
+const MAX_MB = 200;
+
+let editing = null; // la canción guardada que se edita, o null si es nueva
+let files = {}; // { main, drums }: los archivos elegidos ahora
+let buffers = null; // { main, drums }: el audio, listo para sonar
+let peaks = []; // el dibujo de la canción
+let taps = [];
+let shift = 0;
+let fresh = []; // la tanda que se está marcando
+let position = 0; // segundo de la canción
+let loading = 0; // cambia con cada carga: solo vale la última
+let original = '';
+
+export const isSongEditorOpen = () => $('song').open;
+
+const pulse = () => (taps.length >= MIN_TAPS ? songPulse(taps, shift) : null);
+const snapshot = () =>
+  JSON.stringify([
+    $('s-name').value,
+    taps,
+    shift,
+    Boolean(files.main || files.drums),
+    Boolean(buffers?.drums),
+  ]);
+
+/* ---------- Pintar ---------- */
+
+function render(message = pulseMessage()) {
+  const ready = Boolean(buffers);
+  $('s-pick').textContent = t(ready ? 'song.change' : 'song.pick');
+  $('s-pick').classList.toggle('go', !ready);
+  $('s-drums').textContent = t(buffers?.drums ? 'song.removeDrums' : 'song.addDrums');
+  $('s-drums').disabled = !ready;
+  $('s-pulse').hidden = !ready;
+  $('s-play').textContent = t(isPlayingSong() ? 'controls.stop' : 'song.play');
+  $('s-tap').disabled = !isPlayingSong();
+  $('s-one').disabled = $('s-clear').disabled = !taps.length;
+  $('s-save').disabled = !ready;
+  $('s-delete').hidden = !editing;
+  showFooter('main', message);
+  draw();
+}
+
+function showFooter(name, message = '') {
+  for (const footer of ['main', 'discard', 'delete']) $('s-foot-' + footer).hidden = footer !== name;
+  $('s-message').textContent = message;
+}
+
+function pulseMessage() {
+  if (!buffers) return '';
+  if (!taps.length) return t('song.pulseEmpty');
+  const { beat } = pulse();
+  const marked = taps.reduce((sum, time, i) => {
+    const gap = i ? time - taps[i - 1] : 0;
+    return sum + (gap < 4.5 * beat ? gap : 0);
+  }, 0);
+  const percent = Math.min(100, Math.round((100 * marked) / (buffers.main.duration - taps[0])));
+  const summary = t('song.pulseDone', { bpm: Math.round(60 / beat), percent });
+  return percent < 80 ? `${summary} ${t('song.pulseMore')}` : summary;
+}
+
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+function draw() {
+  const canvas = $('s-wave');
+  if (!buffers || !canvas.clientWidth) return;
+  const { duration } = buffers.main;
+  $('s-seek').max = duration;
+  $('s-seek').value = position;
+  $('s-time').textContent = `${clock(position)} / ${clock(duration)}`;
+
+  const ratio = Math.min(2, devicePixelRatio || 1);
+  const { clientWidth: width, clientHeight: height } = canvas;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  ctx.fillStyle = '#8a3a50';
+  peaks.forEach((peak, i) => {
+    const size = Math.max(2, peak * (height - 12));
+    ctx.fillRect((i * width) / peaks.length, (height - size) / 2, width / peaks.length - 1, size);
+  });
+  const mark = (time, color, thickness) => {
+    ctx.fillStyle = color;
+    ctx.fillRect((time / duration) * width, 0, thickness, height);
+  };
+  for (const time of taps) mark(time, '#ff6b3d99', 1);
+  for (const time of fresh) mark(time, '#ffe07a', 1);
+  mark(position, '#fbf1df', 2);
+}
+
+// La altura de cada barrita: lo más fuerte que suena en su trozo
+function measurePeaks(buffer, count = 140) {
+  const samples = buffer.getChannelData(0);
+  const size = Math.floor(samples.length / count);
+  const values = Array.from({ length: count }, (_, i) => {
+    let peak = 0;
+    for (let j = i * size; j < (i + 1) * size; j += 16) peak = Math.max(peak, Math.abs(samples[j]));
+    return peak;
+  });
+  const loudest = Math.max(...values, 0.01);
+  return values.map((value) => value / loudest);
+}
+
+/* ---------- Abrir y cerrar ---------- */
+
+async function open(song) {
+  stopRun();
+  editing = song;
+  files = {};
+  buffers = null;
+  fresh = [];
+  position = 0;
+  taps = song?.taps ?? [];
+  shift = song?.shift ?? 0;
+  $('s-title').textContent = t(song ? 'song.edit' : 'song.add');
+  $('s-name').value = song?.name ?? '';
+  render();
+  original = snapshot();
+  $('song').showModal();
+  if (!song) return;
+
+  const thisLoad = ++loading;
+  render(t('song.loading'));
+  try {
+    const loaded = await loadSong(song);
+    if (thisLoad !== loading) return;
+    useBuffers(loaded);
+    original = snapshot();
+  } catch {
+    if (thisLoad === loading) render(t('song.lost'));
+  }
+}
+
+export const openSongEditor = () => open(currentLesson().song ?? null);
+
+function useBuffers(next) {
+  buffers = next;
+  peaks = measurePeaks(buffers.main);
+  render();
+}
+
+function requestClose() {
+  if (snapshot() === original) $('song').close();
+  else showFooter('discard');
+}
+
+$('song').addEventListener('close', () => {
+  loading++;
+  stop();
+  buffers = null; // ocupan mucha memoria
+  files = {};
+});
+
+/* ---------- Elegir los archivos ---------- */
+
+async function pick(input, onLoaded) {
+  const [file] = input.files;
+  input.value = ''; // para poder elegir otra vez el mismo
+  if (!file) return;
+  stop();
+  const thisLoad = ++loading;
+  render(t('song.loading'));
+  let buffer = null;
+  if (file.size <= MAX_MB * 1e6) buffer = await decode(file).catch(() => null);
+  if (thisLoad !== loading) return;
+  if (!buffer) render(t('song.unreadable'));
+  else if (buffer.duration > MAX_MINUTES * 60) render(t('song.tooLong', { minutes: MAX_MINUTES }));
+  else onLoaded(file, buffer);
+}
+
+$('s-pick').onclick = () => $('s-file').click();
+$('s-file').onchange = (event) =>
+  pick(event.target, (file, main) => {
+    // Con la misma duración es la misma canción, por ejemplo ya sin batería: el pulso vale
+    const before = buffers?.main.duration ?? editing?.duration ?? 0;
+    const isSame = Math.abs(before - main.duration) < 0.5;
+    if (!isSame) {
+      taps = [];
+      shift = 0;
+      delete files.drums;
+    }
+    position = 0;
+    files.main = file;
+    if (!$('s-name').value) $('s-name').value = file.name.replace(/\.\w+$/, '').slice(0, MAX_NAME);
+    useBuffers({ main, drums: (isSame && buffers?.drums) || null });
+  });
+
+$('s-drums').onclick = () => {
+  if (!buffers.drums) {
+    $('s-drums-file').click();
+    return;
+  }
+  stop();
+  delete files.drums;
+  useBuffers({ ...buffers, drums: null });
+};
+$('s-drums-file').onchange = (event) =>
+  pick(event.target, (file, drums) => {
+    if (Math.abs(drums.duration - buffers.main.duration) > 2) {
+      render(t('song.drumsDifferent'));
+      return;
+    }
+    files.drums = file;
+    useBuffers({ ...buffers, drums });
+  });
+
+/* ---------- Escuchar y marcar ---------- */
+
+// Mientras se marca no suenan los clics de antes: despistarían
+const audiblePulse = () => (fresh.length ? null : pulse());
+
+async function play() {
+  if (position > buffers.main.duration - 1) position = 0;
+  await startTapAlong(buffers, position, audiblePulse);
+  document.activeElement?.blur(); // Espacio marca el pulso: que no pulse el botón
+  render();
+}
+
+function stop() {
+  if (!isPlayingSong()) return;
+  stopTapAlong();
+  if (!finishTaps()) render();
+}
+
+function tap(stamp) {
+  if (!isPlayingSong()) return;
+  const time = Math.round(tapPosition(stamp) * 1000) / 1000;
+  if (time < 0 || time > buffers.main.duration || time <= (fresh.at(-1) ?? -1)) return;
+  fresh.push(time);
+  $('s-message').textContent = t('song.tapping', { n: fresh.length });
+}
+
+// Une la tanda a lo que ya había. Devuelve si había algo que unir.
+function finishTaps() {
+  if (!fresh.length) return false;
+  const series = fresh;
+  fresh = [];
+  if (series.length < MIN_TAPS) {
+    render(t('song.tooFew', { n: MIN_TAPS }));
+    return true;
+  }
+  const beat = (series.at(-1) - series[0]) / (series.length - 1);
+  if (!taps.length || series[0] < taps[0] + beat / 2) shift = 0; // la primera marca es un 1
+  taps = mergeTaps(taps, series);
+  render();
+  return true;
+}
+
+$('s-play').onclick = () => (isPlayingSong() ? stop() : play());
+$('s-tap').onpointerdown = (event) => tap(event.timeStamp);
+$('s-one').onclick = () => {
+  shift = (shift + 1) % 4;
+  render(t('song.oneMoved'));
+};
+$('s-clear').onclick = () => {
+  taps = [];
+  fresh = [];
+  shift = 0;
+  render();
+};
+$('s-seek').oninput = (event) => {
+  const wasPlaying = isPlayingSong();
+  const target = Number(event.target.value);
+  stop();
+  position = target;
+  if (wasPlaying) play();
+  else draw();
+};
+
+// Mientras suena, cualquier letra, número o Espacio marca el pulso
+const marksPulse = (event) =>
+  isPlayingSong() &&
+  event.target !== $('s-name') &&
+  !(event.metaKey || event.ctrlKey || event.altKey) &&
+  /^(Space|Key|Digit)/.test(event.code);
+$('song').addEventListener('keydown', (event) => {
+  if (!marksPulse(event)) return;
+  event.preventDefault();
+  if (!event.repeat) tap(event.timeStamp);
+});
+$('song').addEventListener('keyup', (event) => marksPulse(event) && event.preventDefault());
+on('hit', ({ stamp }) => isSongEditorOpen() && tap(stamp)); // con la batería USB
+
+export function updateSongEditor(now) {
+  if (!isSongEditorOpen() || !isPlayingSong()) return;
+  position = songPosition(now);
+  if (position >= buffers.main.duration) stop();
+  else if (fresh.length && position - fresh.at(-1) > PAUSE) finishTaps();
+  else draw();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stop();
+});
+
+/* ---------- Guardar y borrar ---------- */
+
+async function save() {
+  stop();
+  if (taps.length < MIN_TAPS) {
+    render(t('song.needPulse'));
+    return;
+  }
+  const { volume, drumsVolume } = editing ?? DEFAULT_VOLUMES;
+  const song = {
+    id: editing?.id ?? newSongId(),
+    name: cleanName($('s-name').value) || t('song.default'),
+    duration: buffers.main.duration,
+    hasDrums: Boolean(buffers.drums),
+    taps,
+    shift,
+    volume,
+    drumsVolume,
+  };
+  $('s-save').disabled = true; // que no se guarde dos veces
+  const saved = await saveSong(song, files);
+  if (!saved) {
+    render(t('song.notSaved'));
+    return;
+  }
+  forgetSong(); // puede que el audio haya cambiado
+  $('song').close();
+  openLesson(song.id);
+}
+
+async function remove() {
+  if (!(await deleteSong(editing.id))) {
+    render(t('editor.notDeleted'));
+    return;
+  }
+  forgetSong();
+  $('song').close();
+  openLibrary();
+}
+
+$('add-song').onclick = () => open(null);
+$('s-save').onclick = save;
+$('s-cancel').onclick = requestClose;
+$('s-delete').onclick = () => {
+  stop();
+  showFooter('delete');
+};
+$('s-delete-yes').onclick = remove;
+$('s-discard-yes').onclick = () => $('song').close();
+for (const id of ['s-discard-no', 's-delete-no']) $(id).onclick = () => render();
+
+$('song').addEventListener('cancel', (event) => {
+  if (event.target !== $('song')) return; // cancelar la elección de un archivo no cierra la ventana
+  event.preventDefault();
+  if (isPlayingSong()) stop();
+  else requestClose();
+});

@@ -1,0 +1,69 @@
+/* Canciones: la ventana para cargarlas y los controles de volumen */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+#l-songs:not(:empty) {
+  margin-top: 12px;
+}
+#s-wave {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 72px;
+  border-radius: 10px;
+  background: #2a0911;
+}
+#s-tap {
+  width: 100%;
+  min-height: 72px;
+  font-size: 20px;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+}
+#s-tap:active:not(:disabled) {
+  background: #fbf1df;
+  color: #3b0d18;
+}
+#s-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#s-seek {
+  flex: 1;
+}
+#s-message {
+  min-height: 3em;
+  margin-top: 12px;
+}
+#mix {
+  display: flex;
+  flex: 1 1 280px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+#mix label {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+#mix span {
+  flex: none;
+}
+#mix input {
+  min-width: 0;
+}
+#rhythm-box {
+  display: block;
+  margin: 14px 0;
+}
+#rhythm-box select {
+  width: 100%;
+  margin-top: 4px;
+}

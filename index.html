@@ -48,6 +48,14 @@
           <div id="l-own-list" class="lesson-grid"></div>
         </section>
         <section>
+          <div class="section-head">
+            <h2 data-i18n="library.songs"></h2>
+            <button id="add-song" data-i18n="song.add"></button>
+          </div>
+          <p class="soft" data-i18n="library.songsHelp"></p>
+          <div id="l-songs" class="lesson-grid"></div>
+        </section>
+        <section>
           <h2 data-i18n="library.singles"></h2>
           <p class="soft" data-i18n="library.singlesHelp"></p>
           <div id="l-singles"></div>
@@ -83,15 +91,25 @@
           <div id="controls" class="row">
             <button id="play" class="go"></button>
             <button id="demo" data-i18n="controls.listen"></button>
-            <div class="tempo">
+            <div id="tempo" class="tempo">
               <button id="slower" data-i18n-label="controls.slower">−</button>
               <input id="bpm" type="range" min="40" max="180" data-i18n-label="controls.tempo" />
               <button id="faster" data-i18n-label="controls.faster">+</button>
               <output id="bpmo"></output>
             </div>
-            <div class="seg" role="group" data-i18n-label="controls.mode">
+            <div id="mode" class="seg" role="group" data-i18n-label="controls.mode">
               <button id="m-play" data-i18n="controls.withBeat"></button>
               <button id="m-wait" data-i18n="controls.stepwise"></button>
+            </div>
+            <div id="mix">
+              <label>
+                <span data-i18n="controls.song"></span>
+                <input type="range" id="song-volume" max="1" step="0.05" />
+              </label>
+              <label id="drums-mix">
+                <span data-i18n="controls.drums"></span>
+                <input type="range" id="drums-volume" max="1" step="0.05" />
+              </label>
             </div>
             <select id="bars" data-i18n-label="controls.length"></select>
             <label class="ck"
@@ -105,6 +123,10 @@
             <h2 id="lname"></h2>
             <p id="ltip"></p>
             <p id="lcount" class="soft"></p>
+            <label id="rhythm-box">
+              <span data-i18n="song.rhythm"></span>
+              <select id="rhythm"></select>
+            </label>
             <button id="skip" class="spaced" data-i18n="lesson.skip"></button>
             <button id="edit" class="spaced"></button>
           </div>
@@ -236,6 +258,53 @@
         <p data-i18n="editor.deleteSure"></p>
         <button id="e-delete-no" class="go" data-i18n="question.keep"></button>
         <button id="e-delete-yes" data-i18n="question.delete"></button>
+      </div>
+    </dialog>
+
+    <!-- Lo rellena src/ui/songEditor.js -->
+    <dialog id="song" aria-labelledby="s-title">
+      <h2 id="s-title"></h2>
+      <p class="soft" data-i18n="song.help"></p>
+      <div class="row spaced">
+        <button id="s-pick"></button>
+        <button id="s-drums"></button>
+        <input id="s-file" type="file" accept="audio/*" hidden />
+        <input id="s-drums-file" type="file" accept="audio/*" hidden />
+      </div>
+      <p class="soft spaced" data-i18n="song.drumsHelp"></p>
+      <div class="row spaced">
+        <input id="s-name" type="text" maxlength="40" data-i18n-placeholder="song.name" autocomplete="off" />
+      </div>
+      <div id="s-pulse">
+        <h3 data-i18n="song.pulse"></h3>
+        <p class="soft" data-i18n="song.pulseHelp"></p>
+        <canvas id="s-wave" class="spaced" aria-hidden="true"></canvas>
+        <div class="row">
+          <input id="s-seek" type="range" min="0" step="0.1" data-i18n-label="song.seek" />
+          <output id="s-time"></output>
+        </div>
+        <button id="s-tap" data-i18n="song.tap"></button>
+        <div class="row spaced">
+          <button id="s-play" class="go"></button>
+          <button id="s-one" data-i18n="song.moveOne"></button>
+          <button id="s-clear" data-i18n="song.clear"></button>
+        </div>
+      </div>
+      <p id="s-message" class="soft" role="status"></p>
+      <div id="s-foot-main" class="row foot">
+        <button id="s-save" class="go" data-i18n="editor.save"></button>
+        <button id="s-cancel" data-i18n="editor.cancel"></button>
+        <button id="s-delete" data-i18n="song.delete"></button>
+      </div>
+      <div id="s-foot-discard" class="row foot" hidden>
+        <p data-i18n="editor.unsaved"></p>
+        <button id="s-discard-no" class="go" data-i18n="editor.keepEditing"></button>
+        <button id="s-discard-yes" data-i18n="editor.discard"></button>
+      </div>
+      <div id="s-foot-delete" class="row foot" hidden>
+        <p data-i18n="song.deleteSure"></p>
+        <button id="s-delete-no" class="go" data-i18n="question.keep"></button>
+        <button id="s-delete-yes" data-i18n="question.delete"></button>
       </div>
     </dialog>
 

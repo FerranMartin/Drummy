@@ -36,15 +36,17 @@ src/
     ca/          Las lecciones y los caminos en catalán
   i18n/        Los textos de la app, un archivo por idioma
   core/        Reglas: patrones, puntuación, caminos, teclas y edición de ritmos. Sin pantalla ni sonido
-  audio/       Reloj de audio, sonidos, bucle y calibración
+  audio/       Reloj de audio, sonidos, canciones, bucle y calibración
   input/       Teclado y batería USB
   render/      Dibujo de la pista en el canvas
   analytics/   Analíticas anónimas: qué se envía (report.js) y cuándo (index.js)
-  ui/          Biblioteca, controles, tarjetas, mascota, ajustes y editor de ritmos
+  ui/          Biblioteca, controles, tarjetas, mascota, ajustes y editores de ritmos y canciones
   styles/      Estilos, un archivo por zona
   router.js    Qué pantalla se ve: la biblioteca (#/) o una lección (#/leccion/<id>)
-  library.js   El catálogo: junta caminos, lecciones sueltas y ritmos propios
+  library.js   El catálogo: junta caminos, lecciones sueltas, ritmos propios y canciones
   profiles.js  Los perfiles guardados y cuál está abierto
+  songs.js     Las canciones cargadas, comunes a todos los perfiles
+  audioStore.js  Sus archivos de audio, en IndexedDB
   rhythms.js   Los ritmos creados con el editor, dentro del perfil
   game.js      Dirige la partida: une reglas y audio
   events.js    Avisos de la partida a la interfaz
@@ -135,9 +137,18 @@ Si falta una traducción, la app enseña el texto en castellano, y `npm test` di
 
 El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por golpe. «Crear mi versión», dentro de una lección, abre una copia para cambiarla. «Grabar» funciona como un pedal de loop: da cuatro clics de entrada y escribe en la casilla más cercana cada golpe que toques, vuelta tras vuelta.
 
+## Tocar encima de una canción
+
+«Añadir canción», en la biblioteca, carga un archivo de audio y pide marcar su pulso mientras suena. Después se toca como una lección, con el ritmo que se elija.
+
+- **El audio** se guarda en IndexedDB (`src/audioStore.js`) y no sale del navegador. **No subas canciones a este repositorio:** es público.
+- **La batería original** se puede añadir en un archivo aparte, para ajustar su volumen. La app no la separa: hay que hacerlo antes con otro programa.
+- **El pulso** sale de las marcas (`src/core/pulse.js`): las promedia y decide si el tempo es fijo o va cambiando.
+- **Lo demás** (nombre, marcas y volúmenes) va en `localStorage` y vale para todos los perfiles. El ritmo elegido y el récord son de cada perfil.
+
 ## Perfiles y copias
 
-Cada perfil guarda su idioma, su progreso, sus récords, sus intentos y su tempo por lección y sus ritmos. Las teclas, los pads y el retardo son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
+Cada perfil guarda su idioma, su progreso, sus récords, sus intentos y su tempo por lección y sus ritmos. Las teclas, los pads, el retardo y las canciones son del ordenador y valen para todos. Con más de un perfil, la app pregunta quién toca al abrirla.
 
 Todo se guarda en el navegador (`localStorage`), así que se pierde si se borran los datos del sitio. Desde la ventana de perfiles se exporta a un archivo y se importa en otro ordenador. Al importar un perfil que ya existe se combinan los dos: queda lo superado en cualquiera, el mejor récord y todos los ritmos.
 
@@ -156,6 +167,6 @@ La web publicada envía a [PostHog](https://eu.posthog.com), en la UE, los error
 | `bateria_conectada` | La primera vez que se conecta una batería USB en la visita    |
 | `$exception`        | Cuando algo falla                                             |
 
-No se envían nombres, perfiles ni ritmos propios, y no se guarda nada para reconocer a nadie: cada visita lleva un identificador al azar que se olvida al cerrar la página. Todo lo que sale está en `src/analytics/report.js`. Si añades un dato, actualiza también el texto de Ajustes (`settings.usageHelp`).
+No se envían nombres, perfiles, ritmos propios ni canciones, y no se guarda nada para reconocer a nadie: cada visita lleva un identificador al azar que se olvida al cerrar la página. Todo lo que sale está en `src/analytics/report.js`. Si añades un dato, actualiza también el texto de Ajustes (`settings.usageHelp`).
 
 La clave del proyecto va en `.env.production`. Es pública: solo sirve para enviar. Sin clave no se envía nada.

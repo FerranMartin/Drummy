@@ -1,12 +1,16 @@
 // Convierte los patrones de una lección en notas con su momento exacto.
 import { isHit, volumeAt } from './pattern.js';
 import { PIECES, pieceIndex } from './pieces.js';
+import { steadyPulse } from './pulse.js';
 import { MAX_WINDOW, PENDING } from './scoring.js';
 
 export const BEATS_PER_BAR = 4;
 
+// Una canción trae su pulso; en lo demás es constante
+export const pulseOf = (lesson, bpm) => lesson.pulse ?? steadyPulse(bpm);
+
 export function buildNotes(lesson, bpm, barCount) {
-  const secondsPerBar = (BEATS_PER_BAR * 60) / bpm;
+  const pulse = pulseOf(lesson, bpm);
   const notes = [];
 
   for (let barIndex = 0; barIndex < barCount; barIndex++) {
@@ -15,7 +19,7 @@ export function buildNotes(lesson, bpm, barCount) {
       for (let step = 0; step < pattern.length; step++) {
         if (!isHit(pattern[step])) continue;
         notes.push({
-          time: (barIndex + step / pattern.length) * secondsPerBar, // segundos
+          time: pulse.timeAt((barIndex + step / pattern.length) * BEATS_PER_BAR), // segundos
           piece: pieceIndex(id),
           mark: pattern[step], // x, D, I, > u o (ver pattern.js)
           volume: volumeAt(pattern, step),

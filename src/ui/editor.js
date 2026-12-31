@@ -101,7 +101,7 @@ function open({ id, name, bpm: startBpm, startPattern }) {
 const openNew = () => open({ id: null, name: '', bpm: 80, startPattern: rhythm.emptyPattern() });
 
 // Un ritmo propio se edita; de uno de la app se hace una copia
-function openCurrent() {
+export function openCurrent() {
   const lesson = currentLesson();
   const own = lesson.kind === 'own';
   open({
@@ -148,7 +148,6 @@ function remove() {
 /* ---------- Botones ---------- */
 
 $('create').onclick = openNew;
-$('edit').onclick = openCurrent;
 $('e-save').onclick = save;
 $('e-cancel').onclick = requestClose;
 $('e-delete').onclick = () => showFooter('delete');

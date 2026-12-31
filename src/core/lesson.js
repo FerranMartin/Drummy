@@ -9,7 +9,8 @@ export const MAX_BPM = 180;
 // Lo que vale una lección de un camino si no dice otra cosa
 const PATH_DEFAULTS = { mode: 'play', barCount: 4, goal: 75 };
 
-// kind dice de dónde sale una lección: 'path' (de un camino), 'single' (suelta) u 'own' (tu ritmo)
+// kind dice de dónde sale una lección: 'path' (de un camino), 'single' (suelta), 'own' (tu ritmo)
+// o 'song' (una canción cargada, ver song.js)
 export const prepareSingle = (lesson) => ({ ...lesson, kind: 'single', bars: removeSpaces(lesson.bars) });
 
 export const preparePath = (path) => ({

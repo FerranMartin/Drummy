@@ -36,6 +36,8 @@ export default {
   'library.paths': 'Camins',
   'library.pathsHelp': 'Lliçons en ordre, cadascuna una mica més difícil que l’anterior.',
   'library.own': 'Els meus ritmes',
+  'library.songs': 'Cançons',
+  'library.songsHelp': 'Carrega una cançó teva i toca-hi la bateria a sobre.',
   'library.singles': 'Lliçons soltes',
   'library.singlesHelp': 'Per practicar una cosa concreta, sense ordre.',
   'library.usage': 'L’app envia dades d’ús anònimes per millorar les lliçons.',
@@ -88,11 +90,15 @@ export default {
   'controls.stepwise': 'Pas a pas',
   'controls.length': 'Durada',
   'controls.bars': '{n} compassos',
+  'controls.whole': 'Tota la cançó',
+  'controls.song': 'Cançó',
+  'controls.drums': 'Bateria original',
   'controls.metronome': 'Metrònom',
 
   // Tarjeta de inicio
   'intro.play': 'Quatre clics d’entrada i a tocar.',
   'intro.wait': 'Les notes esperen que l’encertis.',
+  'intro.song': 'Sona la cançó i la bateria la poses tu, després de quatre clics.',
   'intro.how': 'Prem cada tecla quan la seva nota arribi a la línia.',
   'intro.position': 'Lliçó {n} de {total}',
   'intro.listenFirst': 'Escolta-la abans',
@@ -155,7 +161,7 @@ export default {
   'settings.soundMidi': 'Sona en tocar amb la bateria USB (deixa-ho apagat si ja sona sola)',
   'settings.usage': 'Dades d’ús',
   'settings.usageHelp':
-    'Serveixen per arreglar errors i veure quines lliçons són massa fàcils o difícils. S’envien la lliçó que toques i com ha anat, si fas servir bateria USB, l’idioma, el navegador i els errors de l’app. Mai no s’envien noms, perfils ni els ritmes que crees. Els guarda PostHog a la Unió Europea.',
+    'Serveixen per arreglar errors i veure quines lliçons són massa fàcils o difícils. S’envien la lliçó que toques i com ha anat, si fas servir bateria USB, l’idioma, el navegador i els errors de l’app. Mai no s’envien noms, perfils ni els teus ritmes i cançons. Els guarda PostHog a la Unió Europea.',
   'settings.share': 'Envia dades d’ús anònimes',
   'dialog.done': 'Fet',
 
@@ -175,7 +181,7 @@ export default {
     'Vols esborrar aquest perfil, amb el seu progrés i els seus ritmes? No es pot desfer.',
   'profiles.move': 'Porta’l a un altre ordinador',
   'profiles.moveHelp':
-    '«Exporta» desa un fitxer amb el progrés i els ritmes. Obre’l amb «Importa» a l’altre ordinador: si el perfil ja hi és, es combinen.',
+    '«Exporta» desa un fitxer amb el progrés i els ritmes. Obre’l amb «Importa» a l’altre ordinador: si el perfil ja hi és, es combinen. Les cançons no van a la còpia.',
   'profiles.export': 'Exporta aquest perfil',
   'profiles.exportAll': 'Exporta’ls tots',
   'profiles.import': 'Importa',
@@ -225,6 +231,45 @@ export default {
   'editor.deleteSure': 'Vols esborrar aquest ritme i el seu rècord? No es pot desfer.',
   'editor.empty': 'Posa com a mínim un cop abans de desar.',
   'editor.notDeleted': 'El navegador no ha deixat esborrar-lo.',
+
+  // Canciones
+  'song.add': 'Afegeix una cançó',
+  'song.edit': 'Edita la cançó',
+  'song.default': 'La meva cançó',
+  'song.help': 'Serveix qualsevol fitxer d’àudio, com un MP3. No surt d’aquest ordinador.',
+  'song.pick': 'Tria la cançó',
+  'song.change': 'Canvia la cançó',
+  'song.addDrums': 'Afegeix-hi la bateria a part',
+  'song.removeDrums': 'Treu la bateria',
+  'song.drumsHelp':
+    'Si la tens separada, tria primer la cançó sense bateria i després afegeix-hi la bateria: així la podràs abaixar o treure.',
+  'song.name': 'Nom de la cançó',
+  'song.pulse': 'Marca el pols',
+  'song.pulseHelp':
+    'Escolta la cançó i prem Espai, o pica la bateria, a cada temps: 1, 2, 3, 4. Comença en un 1, on vulguis que surtin les notes, i continua fins al final.',
+  'song.seek': 'Per on va la cançó',
+  'song.tap': 'Marca aquí',
+  'song.play': 'Escolta',
+  'song.moveOne': 'Mou l’1',
+  'song.clear': 'Esborra les marques',
+  'song.pulseEmpty': 'Encara no hi ha cap pols marcat.',
+  'song.pulseDone':
+    'Pols a {bpm} bpm, marcat en el {percent} % de la cançó. Escolta-la: els clics han d’anar amb ella, i l’agut és l’1.',
+  'song.pulseMore': 'Marca’n un tros més gran perquè no es desviï.',
+  'song.tapping': 'Marcant: {n}',
+  'song.tooFew': 'Marca com a mínim {n} temps seguits.',
+  'song.oneMoved': 'L’1 és ara un temps més enllà. Escolta-ho.',
+  'song.needPulse': 'Falta marcar el pols abans de desar.',
+  'song.loading': 'S’està carregant…',
+  'song.lost': 'L’àudio d’aquesta cançó ja no és al navegador. Torna a triar el fitxer.',
+  'song.unreadable': 'No es pot llegir aquest fitxer. Prova amb un MP3, M4A o WAV.',
+  'song.tooLong': 'És massa llarga: com a màxim, {minutes} minuts.',
+  'song.drumsDifferent': 'Aquesta bateria no dura el mateix que la cançó. És de la mateixa?',
+  'song.notSaved': 'El navegador no ha deixat desar-la. Potser no queda espai.',
+  'song.delete': 'Esborra la cançó',
+  'song.deleteSure': 'Vols esborrar aquesta cançó per a tots els perfils? No es pot desfer.',
+  'song.rhythm': 'Ritme que toques',
+  'song.tip': 'Toca aquest ritme mentre sona la cançó.',
 
   // Ritmos propios
   'rhythm.default': 'El meu ritme',

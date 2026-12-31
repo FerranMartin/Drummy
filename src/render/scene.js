@@ -52,9 +52,10 @@ export function drawScene(now) {
 function drawBeatLines(ctx, view, time, lookahead) {
   const { halfTrack } = layout;
   const totalBeats = view.barCount * BEATS_PER_BAR;
-  const first = Math.max(-COUNT_IN_BEATS, Math.ceil(time / view.beat - 0.3));
-  for (let beat = first; beat <= totalBeats && beat * view.beat < time + lookahead * 1.08; beat++) {
-    const depth = (beat * view.beat - time) / lookahead;
+  const first = Math.max(-COUNT_IN_BEATS, Math.ceil(view.pulse.beatAt(time) - 0.3));
+  for (let beat = first; beat <= totalBeats; beat++) {
+    const depth = (view.pulse.timeAt(beat) - time) / lookahead;
+    if (depth > 1.08) break;
     const { scale, y } = project(depth);
     const isBarStart = beat % BEATS_PER_BAR === 0;
     ctx.globalAlpha = fadeInAt(depth) * (depth < 0 ? 0.3 : 1);

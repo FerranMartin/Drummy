@@ -36,6 +36,8 @@ export default {
   'library.paths': 'Caminos',
   'library.pathsHelp': 'Lecciones en orden, cada una un poco más difícil que la anterior.',
   'library.own': 'Mis ritmos',
+  'library.songs': 'Canciones',
+  'library.songsHelp': 'Carga una canción tuya y toca la batería encima.',
   'library.singles': 'Lecciones sueltas',
   'library.singlesHelp': 'Para practicar algo concreto, sin orden.',
   'library.usage': 'La app envía datos de uso anónimos para mejorar las lecciones.',
@@ -88,11 +90,15 @@ export default {
   'controls.stepwise': 'Paso a paso',
   'controls.length': 'Duración',
   'controls.bars': '{n} compases',
+  'controls.whole': 'Toda la canción',
+  'controls.song': 'Canción',
+  'controls.drums': 'Batería original',
   'controls.metronome': 'Metrónomo',
 
   // Tarjeta de inicio
   'intro.play': 'Cuatro clics de entrada y a tocar.',
   'intro.wait': 'Las notas esperan a que aciertes.',
+  'intro.song': 'Suena la canción y la batería la pones tú, después de cuatro clics.',
   'intro.how': 'Pulsa cada tecla cuando su nota llegue a la línea.',
   'intro.position': 'Lección {n} de {total}',
   'intro.listenFirst': 'Escuchar antes',
@@ -155,7 +161,7 @@ export default {
   'settings.soundMidi': 'Sonar al tocar con la batería USB (déjalo apagado si ya suena sola)',
   'settings.usage': 'Datos de uso',
   'settings.usageHelp':
-    'Sirven para arreglar errores y ver qué lecciones son demasiado fáciles o difíciles. Se envían la lección que tocas y cómo ha ido, si usas batería USB, el idioma, el navegador y los errores de la app. Nunca se envían nombres, perfiles ni los ritmos que creas. Los guarda PostHog en la Unión Europea.',
+    'Sirven para arreglar errores y ver qué lecciones son demasiado fáciles o difíciles. Se envían la lección que tocas y cómo ha ido, si usas batería USB, el idioma, el navegador y los errores de la app. Nunca se envían nombres, perfiles ni tus ritmos y canciones. Los guarda PostHog en la Unión Europea.',
   'settings.share': 'Enviar datos de uso anónimos',
   'dialog.done': 'Listo',
 
@@ -174,7 +180,7 @@ export default {
   'profiles.deleteSure': '¿Borrar este perfil, con su progreso y sus ritmos? No se puede deshacer.',
   'profiles.move': 'Llevarlo a otro ordenador',
   'profiles.moveHelp':
-    'Exportar guarda un archivo con el progreso y los ritmos. Ábrelo con Importar en el otro ordenador: si el perfil ya está allí, se combinan.',
+    'Exportar guarda un archivo con el progreso y los ritmos. Ábrelo con Importar en el otro ordenador: si el perfil ya está allí, se combinan. Las canciones no van en la copia.',
   'profiles.export': 'Exportar este perfil',
   'profiles.exportAll': 'Exportar todos',
   'profiles.import': 'Importar',
@@ -224,6 +230,45 @@ export default {
   'editor.deleteSure': '¿Borrar este ritmo y su récord? No se puede deshacer.',
   'editor.empty': 'Pon al menos un golpe antes de guardar.',
   'editor.notDeleted': 'El navegador no ha dejado borrarlo.',
+
+  // Canciones
+  'song.add': 'Añadir canción',
+  'song.edit': 'Editar canción',
+  'song.default': 'Mi canción',
+  'song.help': 'Vale cualquier archivo de audio, como un MP3. No sale de este ordenador.',
+  'song.pick': 'Elegir canción',
+  'song.change': 'Cambiar canción',
+  'song.addDrums': 'Añadir su batería aparte',
+  'song.removeDrums': 'Quitar la batería',
+  'song.drumsHelp':
+    'Si la tienes separada, elige primero la canción sin batería y luego añade la batería: así podrás bajarla o quitarla.',
+  'song.name': 'Nombre de la canción',
+  'song.pulse': 'Marcar el pulso',
+  'song.pulseHelp':
+    'Escucha la canción y pulsa Espacio, o golpea la batería, con cada tiempo: 1, 2, 3, 4. Empieza en un 1, donde quieras que salgan las notas, y sigue hasta el final.',
+  'song.seek': 'Por dónde va la canción',
+  'song.tap': 'Marcar aquí',
+  'song.play': 'Escuchar',
+  'song.moveOne': 'Mover el 1',
+  'song.clear': 'Borrar marcas',
+  'song.pulseEmpty': 'Todavía no hay pulso marcado.',
+  'song.pulseDone':
+    'Pulso a {bpm} bpm, marcado en el {percent} % de la canción. Escúchala: los clics tienen que ir con ella, y el agudo es el 1.',
+  'song.pulseMore': 'Marca más trozo para que no se desvíe.',
+  'song.tapping': 'Marcando: {n}',
+  'song.tooFew': 'Marca al menos {n} tiempos seguidos.',
+  'song.oneMoved': 'El 1 está ahora un tiempo más allá. Escúchalo.',
+  'song.needPulse': 'Falta marcar el pulso antes de guardar.',
+  'song.loading': 'Cargando…',
+  'song.lost': 'El audio de esta canción ya no está en el navegador. Elige el archivo otra vez.',
+  'song.unreadable': 'No se puede leer ese archivo. Prueba con un MP3, M4A o WAV.',
+  'song.tooLong': 'Es demasiado larga: como mucho, {minutes} minutos.',
+  'song.drumsDifferent': 'Esa batería no dura lo mismo que la canción. ¿Es de la misma?',
+  'song.notSaved': 'El navegador no ha dejado guardarla. Puede que no quede sitio.',
+  'song.delete': 'Borrar canción',
+  'song.deleteSure': '¿Borrar esta canción para todos los perfiles? No se puede deshacer.',
+  'song.rhythm': 'Ritmo que tocas',
+  'song.tip': 'Toca este ritmo mientras suena la canción.',
 
   // Ritmos propios
   'rhythm.default': 'Mi ritmo',

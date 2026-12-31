@@ -18,11 +18,11 @@ function refreshScore() {
 
 function progressText() {
   if (run.time >= 0) {
-    const bar = Math.floor(run.time / run.beat / BEATS_PER_BAR) + 1;
+    const bar = Math.floor(run.pulse.beatAt(run.time) / BEATS_PER_BAR) + 1;
     return t('hud.bar', { n: Math.min(run.barCount, bar), total: run.barCount });
   }
   if (run.mode === 'wait') return t('hud.wait');
-  const count = Math.floor(run.time / run.beat) + COUNT_IN_BEATS + 1;
+  const count = Math.floor(run.pulse.beatAt(run.time)) + COUNT_IN_BEATS + 1;
   return t('hud.ready', { n: Math.min(COUNT_IN_BEATS, Math.max(1, count)) });
 }
 

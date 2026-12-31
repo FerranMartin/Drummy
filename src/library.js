@@ -11,7 +11,10 @@ import {
   translationProblems,
 } from './core/lesson.js';
 import { language } from './i18n/index.js';
+import { toLesson } from './core/song.js';
+import { profile } from './profiles.js';
 import { ownLessons } from './rhythms.js';
+import { allSongs } from './songs.js';
 
 const TRANSLATIONS = { ca };
 
@@ -29,14 +32,29 @@ export const getSingles = () => catalogs[language()].singles;
 
 export const pathOf = (lesson) => getPaths().find(({ id }) => id === lesson.path);
 
-export const findLesson = (id) =>
+/* ---------- Canciones ---------- */
+
+const DEFAULT_RHYTHM = 'desde-cero/ritmo-4-4';
+
+// Lo que se puede tocar encima de una canción
+const findRhythm = (id) =>
   [...getPaths().flatMap((path) => path.lessons), ...getSingles(), ...ownLessons()].find(
     (lesson) => lesson.id === id,
   );
 
-// La siguiente de su lista (su camino, las sueltas o tus ritmos), o null
+const rhythmOf = (song) => findRhythm(profile.songRhythms[song.id]) ?? findRhythm(DEFAULT_RHYTHM);
+
+export const songLessons = () => allSongs().map((song) => toLesson(song, rhythmOf(song)));
+
+/* ---------- Buscar ---------- */
+
+export const findLesson = (id) => findRhythm(id) ?? songLessons().find((lesson) => lesson.id === id);
+
+// La siguiente de su lista (su camino, las sueltas o tus ritmos, tus canciones), o null
 export function lessonAfter(lesson) {
-  const list = { path: () => pathOf(lesson).lessons, single: getSingles, own: ownLessons }[lesson.kind]();
+  const list = { path: () => pathOf(lesson).lessons, single: getSingles, own: ownLessons, song: songLessons }[
+    lesson.kind
+  ]();
   return list[list.findIndex(({ id }) => id === lesson.id) + 1] ?? null;
 }
 

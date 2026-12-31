@@ -13,6 +13,7 @@
 //   best      hay un nuevo récord o una lección superada
 //   skip      se ha dado una lección por sabida
 //   kit       se ha conectado una batería USB
+//   noAudio   no se encuentra el audio de la canción
 //   problem   (error) algo ha fallado, y la app ya se lo ha dicho al usuario
 const listeners = new Map();
 

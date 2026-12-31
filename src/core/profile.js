@@ -28,6 +28,8 @@ export const createProfile = (name = DEFAULT_NAME, color = COLORS[0], language =
   barCount: 8, // duración en compases, fuera de los caminos
   mode: 'play', // fuera de los caminos: 'play' = con ritmo, 'wait' = paso a paso
   metronome: true,
+  songRhythms: {}, // qué ritmo se toca en cada canción: { idCanción: idLección }
+  songBars: 0, // compases que se tocan de una canción; 0 = entera
   rhythms: [], // los creados en el editor: [{ id, name, bpm, bars }]
 });
 
@@ -53,6 +55,8 @@ export function restoreProfile(data) {
   profile.attempts = keepValid(data.attempts, (value) => Number.isInteger(value) && value > 0);
   profile.tempos = keepValid(data.tempos, isBpm);
   if (BAR_COUNTS.includes(data.barCount)) profile.barCount = data.barCount;
+  profile.songRhythms = keepValid(data.songRhythms, (value) => typeof value === 'string');
+  if (data.songBars === 0 || BAR_COUNTS.includes(data.songBars)) profile.songBars = data.songBars;
   if (['play', 'wait'].includes(data.mode)) profile.mode = data.mode;
   if (typeof data.metronome === 'boolean') profile.metronome = data.metronome;
   if (Array.isArray(data.rhythms)) {
@@ -90,6 +94,7 @@ export function mergeProfiles(local, incoming, nameCopy) {
     passed: { ...local.passed, ...incoming.passed },
     tempos: { ...renamed(incoming.tempos), ...local.tempos },
     best,
+    songRhythms: { ...incoming.songRhythms, ...local.songRhythms },
     rhythms,
   };
 }
