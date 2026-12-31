@@ -1,5 +1,6 @@
 // Cambios que hace el usuario en la lección abierta. Todos paran la partida, porque cambian las notas.
 import { MAX_BPM, MIN_BPM } from './core/lesson.js';
+import { rhythmKey } from './core/profile.js';
 import { changeMode, currentLesson, resetPracticeMode } from './currentLesson.js';
 import { profile, saveProfile } from './profiles.js';
 import { stopRun } from './game.js';
@@ -33,10 +34,10 @@ export function setBarCount(barCount) {
   stopRun();
 }
 
-// El ritmo que se toca encima de la canción abierta. El récord era con el otro.
-export function setSongRhythm(rhythmId) {
+// El ritmo que se toca en una parte de la canción abierta. El récord era con el otro.
+export function setSongRhythm(part, rhythmId) {
   const { id } = currentLesson();
-  profile.songRhythms[id] = rhythmId;
+  profile.songRhythms[rhythmKey(id, part)] = rhythmId;
   delete profile.best[id];
   loadLesson(id);
 }

@@ -2,6 +2,7 @@
 import { KICK, PIECES, piecesIn } from '../core/pieces.js';
 import { BEATS_PER_BAR } from '../core/notes.js';
 import { COUNT_IN_BEATS } from '../core/run.js';
+import { partColor } from '../core/song.js';
 import { MAX_WINDOW, PERFECT_WINDOW } from '../core/scoring.js';
 import { currentLesson } from '../currentLesson.js';
 import { on } from '../events.js';
@@ -41,6 +42,7 @@ export function drawScene(now) {
 
   ctx.drawImage(backdrop, 0, 0, layout.width, layout.height);
   drawBeatLines(ctx, view, time, lookahead);
+  drawSections(ctx, view, time, lookahead);
   drawTargets(ctx, now);
   drawNotes(ctx, view.notes, time, lookahead);
   drawKeyLabels(ctx);
@@ -69,6 +71,22 @@ function drawBeatLines(ctx, view, time, lookahead) {
         align: 'right',
       });
     }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// En una canción con partes, el nombre de la que empieza baja con su primer compás
+function drawSections(ctx, view, time, lookahead) {
+  for (const { bar, part } of view.sections) {
+    const depth = (view.pulse.timeAt(bar * BEATS_PER_BAR) - time) / lookahead;
+    if (bar >= view.barCount || depth < 0 || depth > 1.08) continue;
+    const { scale, y } = project(depth);
+    const color = partColor(part);
+    ctx.globalAlpha = fadeInAt(depth);
+    ctx.fillStyle = color;
+    ctx.fillRect(trackX(-1, scale), y, 2 * layout.halfTrack * scale, 5 * scale);
+    const size = Math.max(13, 26 * scale);
+    drawText(ctx, t(`part.${part}`), layout.centerX, y - size, { size, color });
   }
   ctx.globalAlpha = 1;
 }

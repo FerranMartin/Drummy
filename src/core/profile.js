@@ -28,10 +28,13 @@ export const createProfile = (name = DEFAULT_NAME, color = COLORS[0], language =
   barCount: 8, // duración en compases, fuera de los caminos
   mode: 'play', // fuera de los caminos: 'play' = con ritmo, 'wait' = paso a paso
   metronome: true,
-  songRhythms: {}, // qué ritmo se toca en cada canción: { idCanción: idLección }
+  songRhythms: {}, // qué ritmo se toca en cada canción: { idCanción: idLección } (ver rhythmKey)
   songBars: 0, // compases que se tocan de una canción; 0 = entera
   rhythms: [], // los creados en el editor: [{ id, name, bpm, bars }]
 });
+
+// Dónde se guarda en songRhythms el ritmo de una parte: la estrofa, con el id de la canción a secas
+export const rhythmKey = (songId, part) => (part === 'verse' ? songId : `${songId}/${part}`);
 
 /* ---------- Leer lo guardado ---------- */
 

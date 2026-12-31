@@ -19,31 +19,41 @@ function render() {
   $('ltip').textContent = lesson.tip ?? t('song.tip');
   $('lcount').textContent = lesson.count;
   $('edit').textContent = t(EDIT[lesson.kind] ?? 'lesson.copy');
+  $('lcount').hidden = !lesson.count;
   $('rhythm-box').hidden = lesson.kind !== 'song';
   if (lesson.kind === 'song') renderRhythms(lesson);
   $('skip').hidden = lesson.kind !== 'path' || Boolean(profile.passed[lesson.id]);
 }
 
-// Encima de una canción se puede tocar cualquier ritmo de la app
-function renderRhythms(song) {
+// Encima de una canción se puede tocar cualquier ritmo de la app, y uno distinto en cada parte
+function renderRhythms({ rhythms }) {
   const groups = [
     [t('library.own'), ownLessons()],
     ...getPaths().map(({ name, lessons }) => [name, lessons]),
     [t('library.singles'), getSingles()],
   ];
-  $('rhythm').innerHTML = groups
+  const options = groups
     .filter(([, lessons]) => lessons.length)
     .map(([label, lessons]) => {
-      const options = lessons.map(({ id, name }) => `<option value="${id}">${escapeHtml(name)}</option>`);
-      return `<optgroup label="${label}">${options.join('')}</optgroup>`;
+      const items = lessons.map(({ id, name }) => `<option value="${id}">${escapeHtml(name)}</option>`);
+      return `<optgroup label="${label}">${items.join('')}</optgroup>`;
     })
     .join('');
-  $('rhythm').value = song.rhythm;
+  const parts = Object.keys(rhythms);
+  $('rhythm-box').innerHTML = parts
+    .map((part) => {
+      const label = parts.length > 1 ? t(`part.${part}`) : t('song.rhythm');
+      return `<label><span>${label}</span><select data-part="${part}">${options}</select></label>`;
+    })
+    .join('');
+  for (const select of $('rhythm-box').querySelectorAll('select')) {
+    select.value = rhythms[select.dataset.part].id;
+  }
 }
 
-$('rhythm').onchange = (event) => {
-  setSongRhythm(event.target.value);
-  event.target.blur();
+$('rhythm-box').onchange = ({ target }) => {
+  target.blur();
+  setSongRhythm(target.dataset.part, target.value);
 };
 $('edit').onclick = () => (currentLesson().kind === 'song' ? openSongEditor() : openCurrent());
 $('skip').onclick = () => {

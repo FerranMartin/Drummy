@@ -275,6 +275,13 @@ export default {
   'song.deleteSure': '¿Borrar esta canción para todos los perfiles? No se puede deshacer.',
   'song.rhythm': 'Ritmo que tocas',
   'song.tip': 'Toca este ritmo mientras suena la canción.',
+  'song.parts': 'Partes de la canción',
+  'song.partsHelp':
+    'Si quieres un ritmo distinto en el estribillo, escucha la canción y pulsa cuando empiece cada parte. Se coloca solo en el 1 más cercano. Los ritmos se eligen después, al tocarla.',
+  'song.removePart': 'Quitar {part}',
+  'part.verse': 'Estrofa',
+  'part.chorus': 'Estribillo',
+  'part.bridge': 'Puente',
 
   // Ritmos propios
   'rhythm.default': 'Mi ritmo',

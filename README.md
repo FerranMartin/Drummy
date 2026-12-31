@@ -142,9 +142,16 @@ El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por go
 «Añadir canción», en la biblioteca, carga un archivo de audio y pide marcar su pulso mientras suena. Después se toca como una lección, con el ritmo que se elija.
 
 - **El audio** se guarda en IndexedDB (`src/audioStore.js`) y no sale del navegador. **No subas canciones a este repositorio:** es público.
-- **La batería original** se puede añadir en un archivo aparte, para ajustar su volumen. La app no la separa: hay que hacerlo antes con otro programa.
+- **La batería original** la separa la app, para bajarla o quitarla. Si hay tarjeta gráfica (WebGPU) empieza sola al elegir la canción; si no, se pide con un botón y tarda bastante más. También se puede cargar en un archivo aparte.
+- **Las partes** (estrofa, estribillo y puente) se marcan en la ventana de la canción, y cada una lleva su ritmo. Se guardan en segundos y se ajustan al compás más cercano, así que valen aunque se vuelva a marcar el pulso.
 - **El pulso** sale de las marcas (`src/core/pulse.js`): las promedia y decide si el tempo es fijo o va cambiando.
-- **Lo demás** (nombre, marcas y volúmenes) va en `localStorage` y vale para todos los perfiles. El ritmo elegido y el récord son de cada perfil.
+- **Lo demás** (nombre, marcas, partes y volúmenes) va en `localStorage` y vale para todos los perfiles. Los ritmos elegidos y el récord son de cada perfil.
+
+### Cómo se separa la batería
+
+`src/audio/separator.worker.js` ejecuta en el navegador, con [ONNX Runtime Web](https://onnxruntime.ai), el modelo [SCNet](https://github.com/starrytong/SCNet) (licencia MIT). Lo descarga la primera vez de [Hugging Face](https://huggingface.co/audiojs/scnet), fijado a un commit y comprobando su SHA-256, y lo guarda en la caché. El audio no se envía a ningún sitio.
+
+La batería se guarda como WAV y el archivo original no se toca: al cargar la canción se resta una de otro (`withoutDrums`, en `src/audio/track.js`). Por eso las dos tienen que descodificarse a la misma frecuencia.
 
 ## Perfiles y copias
 

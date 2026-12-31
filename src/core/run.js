@@ -14,6 +14,7 @@ export function createPreview(lesson, bpm, barCount) {
     pulse, // a qué segundo cae cada tiempo (ver pulse.js)
     beat: pulse.beat, // lo que dura un tiempo, de media
     barCount,
+    sections: lesson.sections ?? [], // dónde cambia de parte una canción (ver song.js)
     notes: buildNotes(lesson, bpm, barCount),
     time: pulse.timeAt(-0.35), // posición actual
     length: pulse.timeAt(barCount * BEATS_PER_BAR),

@@ -123,10 +123,7 @@
             <h2 id="lname"></h2>
             <p id="ltip"></p>
             <p id="lcount" class="soft"></p>
-            <label id="rhythm-box">
-              <span data-i18n="song.rhythm"></span>
-              <select id="rhythm"></select>
-            </label>
+            <div id="rhythm-box"></div>
             <button id="skip" class="spaced" data-i18n="lesson.skip"></button>
             <button id="edit" class="spaced"></button>
           </div>
@@ -294,6 +291,12 @@
           <button id="s-one" data-i18n="song.moveOne"></button>
           <button id="s-clear" data-i18n="song.clear"></button>
         </div>
+      </div>
+      <div id="s-parts">
+        <h3 data-i18n="song.parts"></h3>
+        <p class="soft" data-i18n="song.partsHelp"></p>
+        <div id="s-add-part" class="row spaced"></div>
+        <div id="s-sections" class="row spaced"></div>
       </div>
       <p id="s-message" class="soft" role="status"></p>
       <div id="s-foot-main" class="row foot">

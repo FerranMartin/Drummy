@@ -19,7 +19,9 @@ function refreshScore() {
 function progressText() {
   if (run.time >= 0) {
     const bar = Math.floor(run.pulse.beatAt(run.time) / BEATS_PER_BAR) + 1;
-    return t('hud.bar', { n: Math.min(run.barCount, bar), total: run.barCount });
+    const progress = t('hud.bar', { n: Math.min(run.barCount, bar), total: run.barCount });
+    const section = run.sections.findLast((item) => item.bar < bar);
+    return section ? `${t(`part.${section.part}`)} · ${progress}` : progress;
   }
   if (run.mode === 'wait') return t('hud.wait');
   const count = Math.floor(run.pulse.beatAt(run.time)) + COUNT_IN_BEATS + 1;

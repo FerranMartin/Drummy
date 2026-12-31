@@ -12,6 +12,7 @@ import {
 } from './core/lesson.js';
 import { language } from './i18n/index.js';
 import { toLesson } from './core/song.js';
+import { rhythmKey } from './core/profile.js';
 import { profile } from './profiles.js';
 import { ownLessons } from './rhythms.js';
 import { allSongs } from './songs.js';
@@ -42,9 +43,13 @@ const findRhythm = (id) =>
     (lesson) => lesson.id === id,
   );
 
-const rhythmOf = (song) => findRhythm(profile.songRhythms[song.id]) ?? findRhythm(DEFAULT_RHYTHM);
+// Mientras no se elija otro, en todas las partes se toca el de la estrofa
+const rhythmOf = (song, part) =>
+  findRhythm(profile.songRhythms[rhythmKey(song.id, part)]) ??
+  findRhythm(profile.songRhythms[song.id]) ??
+  findRhythm(DEFAULT_RHYTHM);
 
-export const songLessons = () => allSongs().map((song) => toLesson(song, rhythmOf(song)));
+export const songLessons = () => allSongs().map((song) => toLesson(song, (part) => rhythmOf(song, part)));
 
 /* ---------- Buscar ---------- */
 

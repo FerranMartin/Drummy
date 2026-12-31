@@ -5,7 +5,7 @@ import { isPlayingSong, songPosition, startTapAlong, stopTapAlong, tapPosition }
 import { currentLesson } from '../currentLesson.js';
 import { MIN_TAPS, mergeTaps, songPulse } from '../core/pulse.js';
 import { MAX_NAME, cleanName } from '../core/rhythm.js';
-import { DEFAULT_VOLUMES, MAX_MINUTES } from '../core/song.js';
+import { DEFAULT_VOLUMES, MAX_MINUTES, PARTS, addSection, partColor, sectionBars } from '../core/song.js';
 import { on } from '../events.js';
 import { stopRun } from '../game.js';
 import { t } from '../i18n/index.js';
@@ -24,6 +24,7 @@ let splitting = null; // la separación en marcha
 let peaks = []; // el dibujo de la canción
 let taps = [];
 let shift = 0;
+let sections = []; // dónde cambia de parte
 let fresh = []; // la tanda que se está marcando
 let position = 0; // segundo de la canción
 let loading = 0; // cambia con cada carga: solo vale la última
@@ -37,6 +38,7 @@ const snapshot = () =>
     $('s-name').value,
     taps,
     shift,
+    sections,
     Boolean(files.main || files.drums),
     Boolean(buffers?.drums || splitting),
   ]);
@@ -58,8 +60,20 @@ function render(message = pulseMessage()) {
   $('s-one').disabled = $('s-clear').disabled = !taps.length;
   $('s-save').disabled = !ready || Boolean(splitting);
   $('s-delete').hidden = !editing;
+  renderSections();
   showFooter('main', message);
   draw();
+}
+
+function renderSections() {
+  $('s-parts').hidden = !buffers || !pulse();
+  $('s-sections').innerHTML = sections
+    .map(({ time, part }, i) => {
+      const text = `${clock(time)} ${t(`part.${part}`)}`;
+      const label = t('song.removePart', { part: text });
+      return `<button data-index="${i}" style="--part: ${partColor(part)}" aria-label="${label}">${text} ✕</button>`;
+    })
+    .join('');
 }
 
 function showFooter(name, message = '') {
@@ -96,6 +110,7 @@ function draw() {
   canvas.height = height * ratio;
   const ctx = canvas.getContext('2d');
   ctx.scale(ratio, ratio);
+  drawParts(ctx, width, height);
   ctx.fillStyle = '#8a3a50';
   peaks.forEach((peak, i) => {
     const size = Math.max(2, peak * (height - 12));
@@ -108,6 +123,21 @@ function draw() {
   for (const time of taps) mark(time, '#ff6b3d99', 1);
   for (const time of fresh) mark(time, '#ffe07a', 1);
   mark(position, '#fbf1df', 2);
+}
+
+// Una franja de color por parte, abajo del todo
+function drawParts(ctx, width, height) {
+  const current = pulse();
+  if (!sections.length || !current) return;
+  const { duration } = buffers.main;
+  const starts = sectionBars(sections, current);
+  const xOf = (bar) => ((current.start + current.timeAt(bar * 4)) / duration) * width;
+  starts.forEach(({ bar, part }, i) => {
+    const from = i ? xOf(bar) : 0;
+    const to = i < starts.length - 1 ? xOf(starts[i + 1].bar) : width;
+    ctx.fillStyle = partColor(part);
+    ctx.fillRect(from, height - 5, to - from - 1, 5);
+  });
 }
 
 // La altura de cada barrita: lo más fuerte que suena en su trozo
@@ -135,6 +165,10 @@ async function open(song) {
   position = 0;
   taps = song?.taps ?? [];
   shift = song?.shift ?? 0;
+  sections = song?.sections ?? [];
+  $('s-add-part').innerHTML = PARTS.map(
+    ({ id, color }) => `<button data-part="${id}" style="--part: ${color}">${t(`part.${id}`)}</button>`,
+  ).join('');
   $('s-title').textContent = t(song ? 'song.edit' : 'song.add');
   $('s-name').value = song?.name ?? '';
   render();
@@ -203,6 +237,7 @@ $('s-file').onchange = (event) =>
     if (!isSame) {
       taps = [];
       shift = 0;
+      sections = [];
     }
     if (!drums) delete files.drums;
     isSplit = false;
@@ -337,6 +372,7 @@ $('s-clear').onclick = () => {
   taps = [];
   fresh = [];
   shift = 0;
+  sections = [];
   render();
 };
 $('s-seek').oninput = (event) => {
@@ -346,6 +382,18 @@ $('s-seek').oninput = (event) => {
   position = target;
   if (wasPlaying) play();
   else draw();
+};
+
+$('s-add-part').onclick = ({ target }) => {
+  const { part } = target.dataset;
+  if (!part) return;
+  sections = addSection(sections, pulse(), position, part);
+  render();
+};
+$('s-sections').onclick = ({ target }) => {
+  if (!target.dataset.index) return;
+  sections = sections.filter((_, i) => i !== Number(target.dataset.index));
+  render();
 };
 
 // Mientras suena, cualquier letra, número o Espacio marca el pulso
@@ -391,6 +439,7 @@ async function save() {
     isSplit,
     taps,
     shift,
+    sections,
     volume,
     drumsVolume,
   };

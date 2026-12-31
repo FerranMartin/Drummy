@@ -276,6 +276,13 @@ export default {
   'song.deleteSure': 'Vols esborrar aquesta cançó per a tots els perfils? No es pot desfer.',
   'song.rhythm': 'Ritme que toques',
   'song.tip': 'Toca aquest ritme mentre sona la cançó.',
+  'song.parts': 'Parts de la cançó',
+  'song.partsHelp':
+    'Si vols un ritme diferent a la tornada, escolta la cançó i prem quan comenci cada part. Es col·loca sol a l’1 més proper. Els ritmes es trien després, en tocar-la.',
+  'song.removePart': 'Treu {part}',
+  'part.verse': 'Estrofa',
+  'part.chorus': 'Tornada',
+  'part.bridge': 'Pont',
 
   // Ritmos propios
   'rhythm.default': 'El meu ritme',

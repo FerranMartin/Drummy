@@ -37,6 +37,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+#s-parts button {
+  border-left: 6px solid var(--part);
+}
 #s-seek {
   flex: 1;
 }
@@ -64,8 +67,11 @@
   min-width: 0;
 }
 #rhythm-box {
-  display: block;
   margin: 14px 0;
+}
+#rhythm-box label {
+  display: block;
+  margin-top: 10px;
 }
 #rhythm-box select {
   width: 100%;
