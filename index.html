@@ -267,11 +267,16 @@
       <p class="soft" data-i18n="song.help"></p>
       <div class="row spaced">
         <button id="s-pick"></button>
+        <button id="s-split"></button>
         <button id="s-drums"></button>
         <input id="s-file" type="file" accept="audio/*" hidden />
         <input id="s-drums-file" type="file" accept="audio/*" hidden />
       </div>
       <p class="soft spaced" data-i18n="song.drumsHelp"></p>
+      <div id="s-split-box" class="spaced" hidden>
+        <p id="s-split-status" role="status"></p>
+        <progress id="s-split-bar" max="1"></progress>
+      </div>
       <div class="row spaced">
         <input id="s-name" type="text" maxlength="40" data-i18n-placeholder="song.name" autocomplete="off" />
       </div>

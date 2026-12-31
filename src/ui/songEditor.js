@@ -1,5 +1,6 @@
 // La ventana para cargar una canción y marcar su pulso.
-import { decode, forgetSong, loadSong } from '../audio/track.js';
+import { canSeparateFast, startSeparation } from '../audio/separator.js';
+import { decode, forgetSong, loadSong, withDrums, withoutDrums } from '../audio/track.js';
 import { isPlayingSong, songPosition, startTapAlong, stopTapAlong, tapPosition } from '../audio/tapAlong.js';
 import { currentLesson } from '../currentLesson.js';
 import { MIN_TAPS, mergeTaps, songPulse } from '../core/pulse.js';
@@ -18,6 +19,8 @@ const MAX_MB = 200;
 let editing = null; // la canción guardada que se edita, o null si es nueva
 let files = {}; // { main, drums }: los archivos elegidos ahora
 let buffers = null; // { main, drums }: el audio, listo para sonar
+let isSplit = false; // ¿la batería la ha separado la app?
+let splitting = null; // la separación en marcha
 let peaks = []; // el dibujo de la canción
 let taps = [];
 let shift = 0;
@@ -35,7 +38,7 @@ const snapshot = () =>
     taps,
     shift,
     Boolean(files.main || files.drums),
-    Boolean(buffers?.drums),
+    Boolean(buffers?.drums || splitting),
   ]);
 
 /* ---------- Pintar ---------- */
@@ -45,12 +48,15 @@ function render(message = pulseMessage()) {
   $('s-pick').textContent = t(ready ? 'song.change' : 'song.pick');
   $('s-pick').classList.toggle('go', !ready);
   $('s-drums').textContent = t(buffers?.drums ? 'song.removeDrums' : 'song.addDrums');
-  $('s-drums').disabled = !ready;
+  $('s-drums').disabled = !ready || Boolean(splitting);
+  $('s-split').textContent = t(splitting ? 'song.splitCancel' : 'song.split');
+  $('s-split').hidden = !ready || Boolean(buffers.drums);
+  $('s-split-box').hidden = !splitting;
   $('s-pulse').hidden = !ready;
   $('s-play').textContent = t(isPlayingSong() ? 'controls.stop' : 'song.play');
   $('s-tap').disabled = !isPlayingSong();
   $('s-one').disabled = $('s-clear').disabled = !taps.length;
-  $('s-save').disabled = !ready;
+  $('s-save').disabled = !ready || Boolean(splitting);
   $('s-delete').hidden = !editing;
   showFooter('main', message);
   draw();
@@ -122,6 +128,7 @@ function measurePeaks(buffer, count = 140) {
 async function open(song) {
   stopRun();
   editing = song;
+  isSplit = song?.isSplit ?? false;
   files = {};
   buffers = null;
   fresh = [];
@@ -162,6 +169,7 @@ function requestClose() {
 
 $('song').addEventListener('close', () => {
   loading++;
+  cancelSplit();
   stop();
   buffers = null; // ocupan mucha memoria
   files = {};
@@ -190,15 +198,19 @@ $('s-file').onchange = (event) =>
     // Con la misma duración es la misma canción, por ejemplo ya sin batería: el pulso vale
     const before = buffers?.main.duration ?? editing?.duration ?? 0;
     const isSame = Math.abs(before - main.duration) < 0.5;
+    const drums = (isSame && !isSplit && buffers?.drums) || null;
+    cancelSplit();
     if (!isSame) {
       taps = [];
       shift = 0;
-      delete files.drums;
     }
+    if (!drums) delete files.drums;
+    isSplit = false;
     position = 0;
     files.main = file;
     if (!$('s-name').value) $('s-name').value = file.name.replace(/\.\w+$/, '').slice(0, MAX_NAME);
-    useBuffers({ main, drums: (isSame && buffers?.drums) || null });
+    useBuffers({ main, drums });
+    if (!drums) splitIfFast();
   });
 
 $('s-drums').onclick = () => {
@@ -208,7 +220,8 @@ $('s-drums').onclick = () => {
   }
   stop();
   delete files.drums;
-  useBuffers({ ...buffers, drums: null });
+  useBuffers({ main: isSplit ? withDrums(buffers.main, buffers.drums) : buffers.main, drums: null });
+  isSplit = false;
 };
 $('s-drums-file').onchange = (event) =>
   pick(event.target, (file, drums) => {
@@ -219,6 +232,58 @@ $('s-drums-file').onchange = (event) =>
     files.drums = file;
     useBuffers({ ...buffers, drums });
   });
+
+/* ---------- Separar la batería ---------- */
+
+async function split() {
+  const { main } = buffers;
+  const job = startSeparation(main, showSplitProgress);
+  splitting = job;
+  showSplitProgress('download', 0);
+  render();
+  let drums = null;
+  try {
+    drums = await job.done;
+  } catch (error) {
+    console.warn(error);
+  }
+  if (splitting !== job) return; // cancelada
+  splitting = null;
+  if (drums) {
+    files.drums = drums.file;
+    isSplit = true;
+    buffers = { main: withoutDrums(main, drums.buffer), drums: drums.buffer };
+  }
+  // Si se está marcando el pulso, que no se pierda de vista la cuenta
+  if (fresh.length) render($('s-message').textContent);
+  else render(t(drums ? 'song.splitDone' : 'song.splitFailed'));
+}
+
+function cancelSplit() {
+  splitting?.cancel();
+  splitting = null;
+}
+
+// Sin tarjeta gráfica tarda mucho: entonces solo si se pide
+async function splitIfFast() {
+  const { main } = buffers;
+  if ((await canSeparateFast()) && buffers?.main === main && !buffers.drums && !splitting) split();
+}
+
+function showSplitProgress(stage, progress) {
+  $('s-split-bar').value = progress;
+  const percent = Math.floor(100 * progress);
+  $('s-split-status').textContent = t(stage === 'download' ? 'song.splitDownload' : 'song.splitting', {
+    percent,
+  });
+}
+
+$('s-split').onclick = () => {
+  if (splitting) {
+    cancelSplit();
+    render();
+  } else split();
+};
 
 /* ---------- Escuchar y marcar ---------- */
 
@@ -323,6 +388,7 @@ async function save() {
     name: cleanName($('s-name').value) || t('song.default'),
     duration: buffers.main.duration,
     hasDrums: Boolean(buffers.drums),
+    isSplit,
     taps,
     shift,
     volume,

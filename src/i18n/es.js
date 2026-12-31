@@ -238,10 +238,16 @@ export default {
   'song.help': 'Vale cualquier archivo de audio, como un MP3. No sale de este ordenador.',
   'song.pick': 'Elegir canción',
   'song.change': 'Cambiar canción',
-  'song.addDrums': 'Añadir su batería aparte',
+  'song.addDrums': 'Cargar batería aparte',
   'song.removeDrums': 'Quitar la batería',
   'song.drumsHelp':
-    'Si la tienes separada, elige primero la canción sin batería y luego añade la batería: así podrás bajarla o quitarla.',
+    'La app puede separar la batería de la canción, para bajarla o quitarla al tocar. La primera vez descarga unos 20 MB y, según el ordenador, tarda unos minutos.',
+  'song.split': 'Separar la batería',
+  'song.splitCancel': 'Dejar de separar',
+  'song.splitDownload': 'Preparando el separador: {percent} %',
+  'song.splitting': 'Separando la batería: {percent} %. Mientras tanto puedes marcar el pulso.',
+  'song.splitDone': 'Batería separada. Al tocar puedes bajarla o quitarla del todo.',
+  'song.splitFailed': 'No se ha podido separar la batería. Comprueba la conexión y vuelve a probar.',
   'song.name': 'Nombre de la canción',
   'song.pulse': 'Marcar el pulso',
   'song.pulseHelp':

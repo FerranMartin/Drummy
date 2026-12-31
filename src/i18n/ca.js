@@ -239,10 +239,16 @@ export default {
   'song.help': 'Serveix qualsevol fitxer d’àudio, com un MP3. No surt d’aquest ordinador.',
   'song.pick': 'Tria la cançó',
   'song.change': 'Canvia la cançó',
-  'song.addDrums': 'Afegeix-hi la bateria a part',
+  'song.addDrums': 'Carrega la bateria a part',
   'song.removeDrums': 'Treu la bateria',
   'song.drumsHelp':
-    'Si la tens separada, tria primer la cançó sense bateria i després afegeix-hi la bateria: així la podràs abaixar o treure.',
+    'L’app pot separar la bateria de la cançó, per abaixar-la o treure-la en tocar. El primer cop descarrega uns 20 MB i, segons l’ordinador, triga uns minuts.',
+  'song.split': 'Separa la bateria',
+  'song.splitCancel': 'Atura la separació',
+  'song.splitDownload': 'S’està preparant el separador: {percent} %',
+  'song.splitting': 'S’està separant la bateria: {percent} %. Mentrestant pots marcar el pols.',
+  'song.splitDone': 'Bateria separada. En tocar la pots abaixar o treure del tot.',
+  'song.splitFailed': 'No s’ha pogut separar la bateria. Comprova la connexió i torna-ho a provar.',
   'song.name': 'Nom de la cançó',
   'song.pulse': 'Marca el pols',
   'song.pulseHelp':

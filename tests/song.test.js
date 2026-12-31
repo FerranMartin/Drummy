@@ -13,6 +13,7 @@ const song = {
   name: 'Prueba',
   duration: 21,
   hasDrums: false,
+  isSplit: false,
   taps: Array.from({ length: 36 }, (_, i) => 1 + i * 0.5), // 120 bpm, desde el segundo 1
   shift: 0,
   volume: 0.8,
@@ -54,6 +55,7 @@ test('las canciones guardadas que están rotas se quedan fuera', () => {
     expect(restoreSong(broken)).toBeNull();
   }
   expect(restoreSong({ ...song, shift: 9, volume: 50 })).toMatchObject({ shift: 0, volume: 0.8 });
+  expect(restoreSong({ ...song, isSplit: true })).toMatchObject({ isSplit: false }); // sin batería que restar
 });
 
 test('cada perfil guarda qué ritmo toca en cada canción', () => {
