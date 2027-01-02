@@ -33,6 +33,12 @@
   background: #fbf1df;
   color: #3b0d18;
 }
+#s-manual summary {
+  cursor: pointer;
+}
+#s-manual > p {
+  margin: 8px 0;
+}
 #s-time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

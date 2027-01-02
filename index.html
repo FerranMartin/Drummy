@@ -285,12 +285,21 @@
           <input id="s-seek" type="range" min="0" step="0.1" data-i18n-label="song.seek" />
           <output id="s-time"></output>
         </div>
-        <button id="s-tap" data-i18n="song.tap"></button>
-        <div class="row spaced">
+        <div class="row">
           <button id="s-play" class="go"></button>
           <button id="s-one" data-i18n="song.moveOne"></button>
-          <button id="s-clear" data-i18n="song.clear"></button>
+          <button id="s-faster" data-i18n="song.faster"></button>
+          <button id="s-slower" data-i18n="song.slower"></button>
         </div>
+        <details id="s-manual" class="spaced">
+          <summary data-i18n="song.manual"></summary>
+          <p class="soft" data-i18n="song.manualHelp"></p>
+          <button id="s-tap" data-i18n="song.tap"></button>
+          <div class="row spaced">
+            <button id="s-clear" data-i18n="song.clear"></button>
+            <button id="s-detect" data-i18n="song.detect"></button>
+          </div>
+        </details>
       </div>
       <div id="s-parts">
         <h3 data-i18n="song.parts"></h3>

@@ -1,9 +1,10 @@
 // La ventana para cargar una canción y marcar su pulso.
+import { findPulse } from '../audio/beatFinder.js';
 import { canSeparateFast, startSeparation } from '../audio/separator.js';
 import { decode, forgetSong, loadSong, withDrums, withoutDrums } from '../audio/track.js';
 import { isPlayingSong, songPosition, startTapAlong, stopTapAlong, tapPosition } from '../audio/tapAlong.js';
 import { currentLesson } from '../currentLesson.js';
-import { MIN_TAPS, mergeTaps, songPulse } from '../core/pulse.js';
+import { MIN_TAPS, doublePulse, halvePulse, mergeTaps, songPulse } from '../core/pulse.js';
 import { MAX_NAME, cleanName } from '../core/rhythm.js';
 import { DEFAULT_VOLUMES, MAX_MINUTES, PARTS, addSection, partColor, sectionBars } from '../core/song.js';
 import { on } from '../events.js';
@@ -15,12 +16,14 @@ import { $ } from './dom.js';
 
 const PAUSE = 4; // segundos sin marcar que dan por terminada una tanda
 const MAX_MB = 200;
+const [SLOWEST, FASTEST] = [40, 250]; // bpm
 
 let editing = null; // la canción guardada que se edita, o null si es nueva
 let files = {}; // { main, drums }: los archivos elegidos ahora
 let buffers = null; // { main, drums }: el audio, listo para sonar
 let isSplit = false; // ¿la batería la ha separado la app?
 let splitting = null; // la separación en marcha
+let detecting = null; // el audio en el que se busca el pulso ahora, o null
 let peaks = []; // el dibujo de la canción
 let taps = [];
 let shift = 0;
@@ -58,7 +61,11 @@ function render(message = pulseMessage()) {
   $('s-play').textContent = t(isPlayingSong() ? 'controls.stop' : 'song.play');
   $('s-tap').disabled = !isPlayingSong();
   $('s-one').disabled = $('s-clear').disabled = !taps.length;
-  $('s-save').disabled = !ready || Boolean(splitting);
+  const bpm = taps.length ? 60 / pulse().beat : 0;
+  $('s-faster').disabled = !bpm || bpm * 2 > FASTEST;
+  $('s-slower').disabled = bpm / 2 < SLOWEST || taps.length < 2 * MIN_TAPS;
+  $('s-detect').disabled = Boolean(detecting);
+  $('s-save').disabled = !ready || Boolean(splitting || detecting);
   $('s-delete').hidden = !editing;
   renderSections();
   showFooter('main', message);
@@ -83,6 +90,7 @@ function showFooter(name, message = '') {
 
 function pulseMessage() {
   if (!buffers) return '';
+  if (detecting) return t('song.detecting');
   if (!taps.length) return t('song.pulseEmpty');
   const { beat } = pulse();
   const marked = taps.reduce((sum, time, i) => {
@@ -90,8 +98,8 @@ function pulseMessage() {
     return sum + (gap < 4.5 * beat ? gap : 0);
   }, 0);
   const percent = Math.min(100, Math.round((100 * marked) / (buffers.main.duration - taps[0])));
-  const summary = t('song.pulseDone', { bpm: Math.round(60 / beat), percent });
-  return percent < 80 ? `${summary} ${t('song.pulseMore')}` : summary;
+  const summary = t('song.pulseDone', { bpm: Math.round(60 / beat) });
+  return percent < 80 ? `${summary} ${t('song.pulseMore', { percent })}` : summary;
 }
 
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -161,6 +169,8 @@ async function open(song) {
   isSplit = song?.isSplit ?? false;
   files = {};
   buffers = null;
+  detecting = null;
+  $('s-manual').open = false;
   fresh = [];
   position = 0;
   taps = song?.taps ?? [];
@@ -204,6 +214,7 @@ function requestClose() {
 $('song').addEventListener('close', () => {
   loading++;
   cancelSplit();
+  detecting = null;
   stop();
   buffers = null; // ocupan mucha memoria
   files = {};
@@ -245,6 +256,7 @@ $('s-file').onchange = (event) =>
     files.main = file;
     if (!$('s-name').value) $('s-name').value = file.name.replace(/\.\w+$/, '').slice(0, MAX_NAME);
     useBuffers({ main, drums });
+    if (!taps.length) detect();
     if (!drums) splitIfFast();
   });
 
@@ -320,6 +332,31 @@ $('s-split').onclick = () => {
   } else split();
 };
 
+/* ---------- Buscar el pulso ---------- */
+
+async function detect() {
+  // La canción entera: sin la batería cuesta mucho más encontrarlo
+  const sound = buffers.drums ? withDrums(buffers.main, buffers.drums) : buffers.main;
+  detecting = sound;
+  render();
+  let found = null;
+  try {
+    found = await findPulse(sound);
+  } catch (error) {
+    console.warn(error);
+  }
+  if (detecting !== sound) return; // se ha cerrado, se ha cambiado de canción o se ha marcado a mano
+  detecting = null;
+  if (found) ({ taps, shift } = found);
+  $('s-manual').open = !found;
+  render(found ? undefined : t('song.notDetected'));
+}
+
+$('s-detect').onclick = () => {
+  stop();
+  detect();
+};
+
 /* ---------- Escuchar y marcar ---------- */
 
 // Mientras se marca no suenan los clics de antes: despistarían
@@ -339,7 +376,9 @@ function stop() {
 }
 
 function tap(stamp) {
-  if (!isPlayingSong()) return;
+  // Solo con el apartado abierto: si no, una tecla cualquiera estropearía el pulso encontrado
+  if (!isPlayingSong() || !$('s-manual').open) return;
+  detecting = null; // manda lo que se marque
   const time = Math.round(tapPosition(stamp) * 1000) / 1000;
   if (time < 0 || time > buffers.main.duration || time <= (fresh.at(-1) ?? -1)) return;
   fresh.push(time);
@@ -368,6 +407,12 @@ $('s-one').onclick = () => {
   shift = (shift + 1) % 4;
   render(t('song.oneMoved'));
 };
+function changeSpeed(change, message) {
+  ({ taps, shift } = change(taps, shift));
+  render(t(message));
+}
+$('s-faster').onclick = () => changeSpeed(doublePulse, 'song.nowFaster');
+$('s-slower').onclick = () => changeSpeed(halvePulse, 'song.nowSlower');
 $('s-clear').onclick = () => {
   taps = [];
   fresh = [];
@@ -396,9 +441,10 @@ $('s-sections').onclick = ({ target }) => {
   render();
 };
 
-// Mientras suena, cualquier letra, número o Espacio marca el pulso
+// Mientras suena, cualquier letra, número o Espacio marca el pulso, si se está marcando a mano
 const marksPulse = (event) =>
   isPlayingSong() &&
+  $('s-manual').open &&
   event.target !== $('s-name') &&
   !(event.metaKey || event.ctrlKey || event.altKey) &&
   /^(Space|Key|Digit)/.test(event.code);

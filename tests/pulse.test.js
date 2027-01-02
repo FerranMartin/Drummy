@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { mergeTaps, songPulse, steadyPulse } from '../src/core/pulse.js';
+import { doublePulse, halvePulse, mergeTaps, songPulse, steadyPulse } from '../src/core/pulse.js';
 
 // Siempre la misma "mala puntería", de ±25 ms, para que el test no dependa del azar
 const wobble = (i) => 0.025 * Math.sin(i * 12.9898);
@@ -52,4 +52,28 @@ describe('el pulso de una canción', () => {
 test('una tanda nueva sustituye a lo marcado en su trozo', () => {
   expect(mergeTaps([1, 2, 3, 4, 5, 6], [2.9, 3.9, 4.9])).toEqual([1, 2, 2.9, 3.9, 4.9, 6]);
   expect(mergeTaps([], [1, 2])).toEqual([1, 2]);
+});
+
+describe('cambiar la velocidad del pulso', () => {
+  const taps = Array.from({ length: 40 }, (_, i) => 2 + i / 2);
+  const ones = ({ taps, shift }) => {
+    const pulse = songPulse(taps, shift);
+    return { beat: pulse.beat, start: pulse.start };
+  };
+
+  test.each([0, 1, 2, 3])('el 1 sigue en su sitio, si estaba %i tiempos después', (shift) => {
+    const { start } = songPulse(taps, shift);
+    const fast = ones(doublePulse(taps, shift));
+    expect(fast.beat).toBeCloseTo(0.25);
+    expect((start - fast.start) % 1).toBeCloseTo(0); // a compases enteros de distancia
+    const slow = ones(halvePulse(taps, shift));
+    expect(slow.beat).toBeCloseTo(1);
+    expect(slow.start).toBeCloseTo(start);
+  });
+
+  test('la mitad funciona aunque falten marcas', () => {
+    const { beat, start } = ones(halvePulse([...taps.slice(0, 15), ...taps.slice(20)], 1));
+    expect(beat).toBeCloseTo(1);
+    expect(start).toBeCloseTo(2.5);
+  });
 });

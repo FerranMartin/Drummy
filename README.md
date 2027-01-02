@@ -139,12 +139,13 @@ El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por go
 
 ## Tocar encima de una canción
 
-«Añadir canción», en la biblioteca, carga un archivo de audio y pide marcar su pulso mientras suena. Después se toca como una lección, con el ritmo que se elija.
+«Añadir canción», en la biblioteca, carga un archivo de audio y busca su pulso. Después se toca como una lección, con el ritmo que se elija.
 
 - **El audio** se guarda en IndexedDB (`src/audioStore.js`) y no sale del navegador. **No subas canciones a este repositorio:** es público.
 - **La batería original** la separa la app, para bajarla o quitarla. Si hay tarjeta gráfica (WebGPU) empieza sola al elegir la canción; si no, se pide con un botón y tarda bastante más. También se puede cargar en un archivo aparte.
 - **Las partes** (estrofa, estribillo y puente) se marcan en la ventana de la canción, y cada una lleva su ritmo. Se guardan en segundos y se ajustan al compás más cercano, así que valen aunque se vuelva a marcar el pulso.
-- **El pulso** sale de las marcas (`src/core/pulse.js`): las promedia y decide si el tempo es fijo o va cambiando.
+- **El pulso** se busca en el sonido (`src/core/beat.js`), en segundo plano. Si no acierta, se puede mover el 1, pasar al doble o a la mitad, o marcarlo a mano mientras suena. En los dos casos queda una lista de marcas, que `src/core/pulse.js` promedia para decidir si el tempo es fijo o va cambiando.
+- **Cuánto acierta:** con fragmentos de 30 segundos que no había visto (GTZAN: blues, country, disco, hip hop, metal, pop, reggae y rock), encuentra los tiempos en el 75 % y, con los tiempos bien, el 1 en el 70 %. De ahí salen los pesos que lleva `beat.js`.
 - **Lo demás** (nombre, marcas, partes y volúmenes) va en `localStorage` y vale para todos los perfiles. Los ritmos elegidos y el récord son de cada perfil.
 
 ### Cómo se separa la batería

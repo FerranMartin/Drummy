@@ -26,6 +26,19 @@ export function songPulse(taps, shift = 0) {
   };
 }
 
+// Cuando el pulso va a la mitad de la canción, o al doble. El 1 se queda donde está.
+// Devuelven { taps, shift }.
+export const doublePulse = (taps, shift) => ({
+  taps: taps.flatMap((time, i) => (i ? [(taps[i - 1] + time) / 2, time] : [time])),
+  shift: (2 * shift) % 4,
+});
+
+export function halvePulse(taps, shift) {
+  const kept = numberTaps(taps).filter(([beat]) => (beat - shift) % 2 === 0);
+  const ahead = (shift - kept[0][0]) / 2; // del primero que queda hasta el 1
+  return { taps: kept.map(([, time]) => time), shift: ((ahead % 4) + 4) % 4 };
+}
+
 // Une lo que ya estaba marcado con una tanda nueva, que manda en su trozo
 export function mergeTaps(taps, fresh) {
   const margin = median(gapsOf(fresh)) / 2;
