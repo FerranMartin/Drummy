@@ -1,6 +1,7 @@
 // La ventana para cargar una canción y marcar su pulso.
 import { findPulse } from '../audio/beatFinder.js';
 import { canSeparateFast, startSeparation } from '../audio/separator.js';
+import { startTranscription } from '../audio/transcriber.js';
 import { decode, forgetSong, loadSong, withDrums, withoutDrums } from '../audio/track.js';
 import { isPlayingSong, songPosition, startTapAlong, stopTapAlong, tapPosition } from '../audio/tapAlong.js';
 import { currentLesson } from '../currentLesson.js';
@@ -24,6 +25,9 @@ let buffers = null; // { main, drums }: el audio, listo para sonar
 let isSplit = false; // ¿la batería la ha separado la app?
 let splitting = null; // la separación en marcha
 let detecting = null; // el audio en el que se busca el pulso ahora, o null
+let hits = null; // lo que toca la batería de la canción, o null (ver transcribe.js)
+let transcribing = null; // la escucha en marcha
+let heardMessage = ''; // cómo ha ido
 let peaks = []; // el dibujo de la canción
 let taps = [];
 let shift = 0;
@@ -42,6 +46,7 @@ const snapshot = () =>
     taps,
     shift,
     sections,
+    Boolean(hits || transcribing),
     Boolean(files.main || files.drums),
     Boolean(buffers?.drums || splitting),
   ]);
@@ -65,11 +70,19 @@ function render(message = pulseMessage()) {
   $('s-faster').disabled = !bpm || bpm * 2 > FASTEST;
   $('s-slower').disabled = bpm / 2 < SLOWEST || taps.length < 2 * MIN_TAPS;
   $('s-detect').disabled = Boolean(detecting);
-  $('s-save').disabled = !ready || Boolean(splitting || detecting);
+  $('s-save').disabled = !ready || Boolean(splitting || detecting || transcribing);
   $('s-delete').hidden = !editing;
+  renderHeard();
   renderSections();
   showFooter('main', message);
   draw();
+}
+
+function renderHeard() {
+  $('s-heard').hidden = !buffers;
+  $('s-heard-status').textContent = t(hits ? 'song.heard' : heardMessage || 'song.notHeard');
+  $('s-heard-bar').hidden = !transcribing;
+  $('s-listen').hidden = Boolean(hits || transcribing);
 }
 
 function renderSections() {
@@ -176,6 +189,8 @@ async function open(song) {
   taps = song?.taps ?? [];
   shift = song?.shift ?? 0;
   sections = song?.sections ?? [];
+  hits = song?.hits ?? null;
+  heardMessage = '';
   $('s-add-part').innerHTML = PARTS.map(
     ({ id, color }) => `<button data-part="${id}" style="--part: ${color}">${t(`part.${id}`)}</button>`,
   ).join('');
@@ -193,6 +208,7 @@ async function open(song) {
     if (thisLoad !== loading) return;
     useBuffers(loaded);
     original = snapshot();
+    if (!hits) transcribe(); // se guardó antes de que la app supiera hacerlo
   } catch {
     if (thisLoad === loading) render(t('song.lost'));
   }
@@ -214,6 +230,7 @@ function requestClose() {
 $('song').addEventListener('close', () => {
   loading++;
   cancelSplit();
+  cancelTranscription();
   detecting = null;
   stop();
   buffers = null; // ocupan mucha memoria
@@ -249,6 +266,8 @@ $('s-file').onchange = (event) =>
       taps = [];
       shift = 0;
       sections = [];
+      cancelTranscription();
+      hits = null;
     }
     if (!drums) delete files.drums;
     isSplit = false;
@@ -257,6 +276,7 @@ $('s-file').onchange = (event) =>
     if (!$('s-name').value) $('s-name').value = file.name.replace(/\.\w+$/, '').slice(0, MAX_NAME);
     useBuffers({ main, drums });
     if (!taps.length) detect();
+    if (!hits) transcribe();
     if (!drums) splitIfFast();
   });
 
@@ -278,6 +298,7 @@ $('s-drums-file').onchange = (event) =>
     }
     files.drums = file;
     useBuffers({ ...buffers, drums });
+    transcribe(); // puede que la canción viniera sin ella
   });
 
 /* ---------- Separar la batería ---------- */
@@ -332,11 +353,46 @@ $('s-split').onclick = () => {
   } else split();
 };
 
+/* ---------- Lo que toca la batería ---------- */
+
+// La canción entera, con su batería
+const wholeSong = () => (buffers.drums ? withDrums(buffers.main, buffers.drums) : buffers.main);
+
+async function transcribe() {
+  cancelTranscription();
+  const job = startTranscription(wholeSong(), (progress) => ($('s-heard-bar').value = progress));
+  transcribing = job;
+  hits = null;
+  heardMessage = 'song.hearing';
+  $('s-heard-bar').value = 0;
+  render();
+  let failed = false;
+  let found = null;
+  try {
+    found = await job.done;
+  } catch (error) {
+    console.warn(error);
+    failed = true;
+  }
+  if (transcribing !== job) return; // cancelada
+  transcribing = null;
+  hits = found;
+  heardMessage = failed ? 'song.hearFailed' : 'song.noDrums';
+  // Lo que se esté diciendo del pulso no se toca
+  render($('s-message').textContent);
+}
+
+function cancelTranscription() {
+  transcribing?.cancel();
+  transcribing = null;
+}
+
+$('s-listen').onclick = transcribe;
+
 /* ---------- Buscar el pulso ---------- */
 
 async function detect() {
-  // La canción entera: sin la batería cuesta mucho más encontrarlo
-  const sound = buffers.drums ? withDrums(buffers.main, buffers.drums) : buffers.main;
+  const sound = wholeSong(); // sin la batería cuesta mucho más encontrarlo
   detecting = sound;
   render();
   let found = null;
@@ -486,6 +542,7 @@ async function save() {
     taps,
     shift,
     sections,
+    hits,
     volume,
     drumsVolume,
   };

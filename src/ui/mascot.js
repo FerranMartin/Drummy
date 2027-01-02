@@ -82,7 +82,7 @@ export function updateMascot(now) {
 function moodAfter(result) {
   if (result.passedLesson) return 1;
   if (result.mode === 'wait') return isCleanRun(result) ? 1 : START_MOOD;
-  return accuracyOf(result.counts) / 100;
+  return (accuracyOf(result.counts) ?? 100) / 100;
 }
 
 on('start', () => (mood = START_MOOD));

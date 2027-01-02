@@ -124,7 +124,7 @@ function showResults(result) {
   $('cards').innerHTML = `
     <div class="card">
       <h2>${summary.title}</h2>
-      <div class="big">${summary.score}</div>
+      <div class="big">${summary.score ?? '–'}</div>
       ${summary.table ?? ''}
       <p>${summary.message}</p>
       <div class="row">${buttons.join('')}</div>
@@ -178,6 +178,9 @@ function summarizeLesson(result, { message }) {
 
 function summarizeTiming(result) {
   const accuracy = accuracyOf(result.counts);
+  if (accuracy === null) {
+    return { title: t('result.silence'), message: t('result.silenceHelp'), actions: ['again'] };
+  }
   const rows = [
     ['result.perfect', PERFECT],
     ['result.good', GOOD],

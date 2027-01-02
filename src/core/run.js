@@ -118,7 +118,7 @@ const notesUpTo = (run, time) => run.notes.filter((note) => note.result === PEND
 export function isOver(run) {
   if (run.mode !== 'wait') return run.time > run.length + 0.15;
   const allPlayed = run.chordIndex >= run.chords.length;
-  return allPlayed && (run.time >= run.length || run.time > run.notes.at(-1).time + 0.4);
+  return allPlayed && (run.time >= run.length || run.time > (run.notes.at(-1)?.time ?? 0) + 0.4);
 }
 
 export const wasPlayed = (note) => [PERFECT, GOOD, FAIR].includes(note.result);

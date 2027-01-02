@@ -11,7 +11,7 @@ import {
   translationProblems,
 } from './core/lesson.js';
 import { language } from './i18n/index.js';
-import { toLesson } from './core/song.js';
+import { AS_PLAYED, BASIC, toLesson } from './core/song.js';
 import { rhythmKey } from './core/profile.js';
 import { profile } from './profiles.js';
 import { ownLessons } from './rhythms.js';
@@ -38,16 +38,22 @@ export const pathOf = (lesson) => getPaths().find(({ id }) => id === lesson.path
 const DEFAULT_RHYTHM = 'desde-cero/ritmo-4-4';
 
 // Lo que se puede tocar encima de una canción
+const fromSong = (song, id) => (song.hits && [AS_PLAYED, BASIC].includes(id) ? { id } : undefined);
 const findRhythm = (id) =>
   [...getPaths().flatMap((path) => path.lessons), ...getSingles(), ...ownLessons()].find(
     (lesson) => lesson.id === id,
   );
 
-// Mientras no se elija otro, en todas las partes se toca el de la estrofa
-const rhythmOf = (song, part) =>
-  findRhythm(profile.songRhythms[rhythmKey(song.id, part)]) ??
-  findRhythm(profile.songRhythms[song.id]) ??
-  findRhythm(DEFAULT_RHYTHM);
+// Mientras no se elija otro, en todas las partes se toca el de la estrofa. Y de entrada, el de la canción.
+const rhythmOf = (song, part) => {
+  const find = (id) => fromSong(song, id) ?? findRhythm(id);
+  return (
+    find(profile.songRhythms[rhythmKey(song.id, part)]) ??
+    find(profile.songRhythms[song.id]) ??
+    fromSong(song, AS_PLAYED) ??
+    findRhythm(DEFAULT_RHYTHM)
+  );
+};
 
 export const songLessons = () => allSongs().map((song) => toLesson(song, (part) => rhythmOf(song, part)));
 

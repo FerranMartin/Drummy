@@ -139,14 +139,22 @@ El botón «Crear ritmo» de la biblioteca abre un editor con una casilla por go
 
 ## Tocar encima de una canción
 
-«Añadir canción», en la biblioteca, carga un archivo de audio y busca su pulso. Después se toca como una lección, con el ritmo que se elija.
+«Añadir canción», en la biblioteca, carga un archivo de audio y busca su pulso. Después se toca como una lección: con su propia batería, tal como suena o solo el ritmo básico, o con cualquier otro ritmo de la app.
 
 - **El audio** se guarda en IndexedDB (`src/audioStore.js`) y no sale del navegador. **No subas canciones a este repositorio:** es público.
 - **La batería original** la separa la app, para bajarla o quitarla. Si hay tarjeta gráfica (WebGPU) empieza sola al elegir la canción; si no, se pide con un botón y tarda bastante más. También se puede cargar en un archivo aparte.
 - **Las partes** (estrofa, estribillo y puente) se marcan en la ventana de la canción, y cada una lleva su ritmo. Se guardan en segundos y se ajustan al compás más cercano, así que valen aunque se vuelva a marcar el pulso.
 - **El pulso** se busca en el sonido (`src/core/beat.js`), en segundo plano. Si no acierta, se puede mover el 1, pasar al doble o a la mitad, o marcarlo a mano mientras suena. En los dos casos queda una lista de marcas, que `src/core/pulse.js` promedia para decidir si el tempo es fijo o va cambiando.
 - **Cuánto acierta:** con fragmentos de 30 segundos que no había visto (GTZAN: blues, country, disco, hip hop, metal, pop, reggae y rock), encuentra los tiempos en el 75 % y, con los tiempos bien, el 1 en el 70 %. De ahí salen los pesos que lleva `beat.js`.
-- **Lo demás** (nombre, marcas, partes y volúmenes) va en `localStorage` y vale para todos los perfiles. Los ritmos elegidos y el récord son de cada perfil.
+- **Lo demás** (nombre, marcas, partes, golpes y volúmenes) va en `localStorage` y vale para todos los perfiles. Los ritmos elegidos y el récord son de cada perfil.
+
+### Cómo se sabe qué toca la batería
+
+`src/audio/transcriber.worker.js` escucha la canción entera, sin necesidad de separarla, con el modelo [ADTOF](https://github.com/MZehren/ADTOF) convertido a ONNX ([aquí](https://huggingface.co/thebluescreen/adtof-drums-onnx)). Se guardan los golpes en milisegundos, y `src/core/transcribe.js` los coloca en los compases cada vez, así que valen aunque se corrija el pulso.
+
+- **Licencia:** el modelo es [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es), de Mickaël Zehren, Marco Alunno y Paolo Bientinesi. **Solo se puede usar sin ánimo de lucro:** si la app llegara a cobrarse, habría que cambiarlo.
+- **Cuánto acierta** (F1, con el pulso que encuentra la app, en [MDB Drums](https://github.com/CarlSouthall/MDBDrums)): en 15 canciones de rock, pop, disco, metal y parecidos, 96 % en el bombo, 92 % en la caja y 92 % en el charles. El ride baja al 87 %, y el crash y los toms, al 53 %. En 8 de jazz, entre el 67 % y el 80 % en lo principal.
+- **Lo que no distingue el modelo** lo decide la app por el ritmo: crash o ride, y qué tom es. El charles abierto sale como cerrado.
 
 ### Cómo se separa la batería
 

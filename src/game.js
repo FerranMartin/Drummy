@@ -133,6 +133,7 @@ function checkLesson(result) {
 }
 
 function saveBest(accuracy) {
+  if (accuracy === null) return; // un trozo de canción en el que la batería no suena
   if (!isNewBest(profile.best[profile.lesson], accuracy, currentBpm())) return;
   profile.best[profile.lesson] = [accuracy, currentBpm()];
   saveProfile();

@@ -3,6 +3,7 @@ import { markAsPassed, setSongRhythm } from '../actions.js';
 import { getPaths, getSingles, lessonAfter } from '../library.js';
 import { currentLesson } from '../currentLesson.js';
 import { profile } from '../profiles.js';
+import { AS_PLAYED, BASIC } from '../core/song.js';
 import { ownLessons } from '../rhythms.js';
 import { openLesson } from '../router.js';
 import { t } from '../i18n/index.js';
@@ -25,9 +26,14 @@ function render() {
   $('skip').hidden = lesson.kind !== 'path' || Boolean(profile.passed[lesson.id]);
 }
 
-// Encima de una canción se puede tocar cualquier ritmo de la app, y uno distinto en cada parte
-function renderRhythms({ rhythms }) {
+// Encima de una canción se puede tocar su propia batería o cualquier ritmo de la app, y uno distinto en cada parte
+function renderRhythms({ rhythms, song }) {
+  const fromSong = [
+    { id: AS_PLAYED, name: t('song.asPlayed') },
+    { id: BASIC, name: t('song.basic') },
+  ];
   const groups = [
+    [t('song.itsDrums'), song.hits ? fromSong : []],
     [t('library.own'), ownLessons()],
     ...getPaths().map(({ name, lessons }) => [name, lessons]),
     [t('library.singles'), getSingles()],

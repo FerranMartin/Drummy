@@ -9,7 +9,8 @@
 #l-songs:not(:empty) {
   margin-top: 12px;
 }
-#s-split-bar {
+#s-split-bar,
+#s-heard-bar {
   width: 100%;
   accent-color: #ff6b3d;
 }
